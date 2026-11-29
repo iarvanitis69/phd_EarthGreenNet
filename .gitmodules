@@ -1,0 +1,4 @@
+[submodule "phd_configuration"]
+	path = phd_configuration
+	url = https://github.com/iarvanitis69/phd_configuration.git
+	branch = main

@@ -1,4 +1,10 @@
-# Multi Layer Perceptron Using Pytorch
+# EarthGreenNet
+
+The EarthGreen-Net implementation for seismic voxel slowness inversion is in
+[`earthgreen/`](earthgreen/README.md). It reads the preprocessing HDF5 directly;
+the original GDP example below is retained separately.
+
+## Original MLP example
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
