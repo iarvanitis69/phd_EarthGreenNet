@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from itertools import combinations
 import warnings
+import json
 
 import h5py
 import numpy as np
@@ -18,6 +19,29 @@ class Ray:
     mask: np.ndarray
     reference_ns: int
     component: str
+    pair_frequency_records: dict | None = None
+
+
+def read_pair_frequency_records(event):
+    records = {}
+    if 'station_pairs' not in event:
+        return records
+    for group in event['station_pairs'].values():
+        common = group['common_freqs'][:]
+        valid = group['valid_frequency_mask'][:]
+        if (common.ndim != 1 or valid.shape != common.shape or valid.dtype.kind != 'b'
+                or not np.isfinite(common).all() or (np.diff(common) <= 0).any()):
+            raise ValueError(f'{group.name}: invalid common frequency axis/mask')
+        selected = common[valid]
+        if not np.array_equal(group['freqs'][:], selected):
+            raise ValueError(f'{group.name}: freqs != common_freqs[valid_frequency_mask]')
+        first, second = str(group.attrs['station_1']), str(group.attrs['station_2'])
+        key = tuple(sorted((first, second)))
+        if first == second or key in records:
+            raise ValueError(f'{group.name}: duplicate or invalid station pair')
+        records[key] = dict(freqs=selected, source=group.name,
+                            reference_ns=int(group.attrs['time_reference_ns']))
+    return records
 
 
 def load_rays(path, max_events=None):
@@ -35,6 +59,7 @@ def load_rays(path, max_events=None):
         if max_events is not None:
             names = names[:max_events]
         for event in names:
+            pair_records = read_pair_frequency_records(events[event])
             for station in sorted(events[event]):
                 if station + '.json' not in included[event]:
                     continue
@@ -80,7 +105,7 @@ def load_rays(path, max_events=None):
                     indices.append(i)
                 rays.append(Ray(event, station, np.asarray(indices, dtype=np.int64),
                                 lengths, freqs, phase, mask & (freqs > 0),
-                                int(g.attrs['time_reference_ns']), str(g.attrs['phase_component'])))
+                                int(g.attrs['time_reference_ns']), str(g.attrs['phase_component']), pair_records))
     if not rays:
         raise ValueError('No included, complete rays found.')
     if missing_phase:
@@ -107,8 +132,41 @@ def station_pairs(rays):
             continue
         if first.reference_ns != second.reference_ns:
             raise ValueError('Station phases have different time references.')
-        _, i, j = np.intersect1d(first.frequencies, second.frequencies, return_indices=True)
+        if first.pair_frequency_records is not None:
+            record = first.pair_frequency_records.get(tuple(sorted((first.station, second.station))))
+            if record is None:
+                continue  # No approved stored pair: never reconstruct an alternative set.
+            if record['reference_ns'] != first.reference_ns:
+                raise ValueError('Stored pair phases have a different UTC reference')
+            selected = record['freqs']
+            i = np.searchsorted(first.frequencies, selected)
+            j = np.searchsorted(second.frequencies, selected)
+            if (np.any(i >= len(first.frequencies)) or np.any(j >= len(second.frequencies))
+                    or not np.array_equal(first.frequencies[i], selected)
+                    or not np.array_equal(second.frequencies[j], selected)):
+                raise ValueError('Stored pair frequencies missing from station phase axes')
+        else:
+            # Directly constructed synthetic Ray objects have no HDF5 selection.
+            _, i, j = np.intersect1d(first.frequencies, second.frequencies, return_indices=True)
         valid = first.mask[i] & second.mask[j]
         i, j = i[valid], j[valid]
         if len(i):
             yield first, second, i, j
+
+
+def write_frequency_selection(rays, output):
+    """Record the exact frequency samples used by the cross term, without training."""
+    from collections import defaultdict
+    events = defaultdict(list)
+    for ray in rays:
+        events[ray.event].append(ray)
+    records = []
+    for group in events.values():
+        for first, second, i, j in station_pairs(group):
+            source = first.pair_frequency_records[tuple(sorted((first.station, second.station)))]['source']
+            records.append(dict(event=first.event, station_1=first.station, station_2=second.station,
+                                source_hdf5_group=source, frequencies_hz=first.frequencies[i].tolist(),
+                                first_indices=i.tolist(), second_indices=j.tolist()))
+    output.write_text(json.dumps(dict(policy='common_freqs[valid_frequency_mask], then defined/approved positive station phases',
+                                      station_pairs=len(records), paired_frequency_samples=sum(len(r['frequencies_hz']) for r in records),
+                                      pairs=records), indent=2) + '\n')

@@ -1,6 +1,7 @@
 import math
 import unittest
 import tempfile
+from unittest.mock import patch
 from pathlib import Path
 
 import h5py
@@ -11,6 +12,43 @@ import torch
 from earthgreen.data import Ray, load_rays, station_pairs
 from earthgreen.model import EarthGreenNet, cross_loss
 from earthgreen.profiles import velocity_slowness
+from earthgreen.__main__ import resolve_device
+
+
+class DeviceTests(unittest.TestCase):
+    def test_device_selection(self):
+        self.assertEqual(resolve_device('cpu'), torch.device('cpu'))
+        with patch('torch.cuda.is_available', return_value=False):
+            self.assertEqual(resolve_device('auto'), torch.device('cpu'))
+            with self.assertRaisesRegex(ValueError, 'unavailable'):
+                resolve_device('cuda')
+        with patch('torch.cuda.is_available', return_value=True), \
+                patch('torch.cuda.device_count', return_value=2):
+            self.assertEqual(resolve_device('auto'), torch.device('cuda'))
+            self.assertEqual(resolve_device('cuda:1'), torch.device('cuda:1'))
+            with self.assertRaisesRegex(ValueError, 'unavailable'):
+                resolve_device('cuda:2')
+        for value in ('mps', 'bad-device', 'cpu:1', None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                resolve_device(value)
+
+    @unittest.skipUnless(torch.cuda.is_available(), 'CUDA unavailable')
+    def test_cuda_training_step(self):
+        cpu = EarthGreenNet([.1, .1], [.4, .4], [.2, .25], [[0, 1], [1, 0]])
+        gpu = EarthGreenNet([.1, .1], [.4, .4], [.2, .25], [[0, 1], [1, 0]]).to('cuda')
+        for model in (cpu, gpu):
+            device = model.a.device
+            optimizer = torch.optim.Adam(model.parameters(), lr=.01)
+            kernel = model(torch.tensor([0, 1], device=device),
+                           torch.tensor([2., 3.], dtype=torch.float64, device=device),
+                           torch.tensor([1., 2.], dtype=torch.float64, device=device))
+            spatial, prior = model.regularization()
+            loss = cross_loss(torch.ones_like(kernel), torch.ones_like(kernel),
+                              kernel, torch.ones_like(kernel)) + .01 * spatial + .001 * prior
+            loss.backward()
+            self.assertTrue(torch.isfinite(model.a.grad).all())
+            optimizer.step()
+        torch.testing.assert_close(cpu.slowness(), gpu.slowness().cpu())
 
 
 class PhysicsTests(unittest.TestCase):
@@ -56,6 +94,10 @@ class PhysicsTests(unittest.TestCase):
                                            phase_defined_mask=[True, True, False],
                                            fnn_frequency_mask=[False, True, True]).items():
                         g.create_dataset(key, data=value)
+                pair = f.create_group('files/run/e/station_pairs/A__B_FNN_phase.npz')
+                pair.attrs.update(station_1='A', station_2='B', time_reference_ns=1)
+                for key, value in dict(common_freqs=[0., 1., 2.], valid_frequency_mask=[False, True, False], freqs=[1.]).items():
+                    pair.create_dataset(key, data=value)
             with self.assertWarnsRegex(UserWarning, 'Skipped 1 rays'):
                 rays, ids, xyz, edges = load_rays(path)
             self.assertEqual(ids, ['0,0,0', '1,0,0'])
@@ -72,7 +114,7 @@ class PhysicsTests(unittest.TestCase):
         expected = torch.exp(-2j * math.pi * f * (2 * .2 + 3 * .25))
         torch.testing.assert_close(g, expected)
         spatial, prior = model.regularization()
-        self.assertAlmostEqual(spatial.item(), 2 * .05 ** 2)
+        self.assertAlmostEqual(spatial.item(), .05 ** 2)
         self.assertAlmostEqual(prior.item(), 0.)
         loss = cross_loss(torch.ones_like(g), torch.ones_like(g), g, torch.ones_like(g))
         loss.backward()

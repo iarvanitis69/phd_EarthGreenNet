@@ -1,4 +1,4 @@
-"""Differentiable operators and the summed objective in the supplied diagram."""
+"""Differentiable operators and the mean objective in the supplied diagram."""
 import math
 
 import torch
@@ -36,18 +36,27 @@ class EarthGreenNet(nn.Module):
         travel_time = (lengths_km * self.slowness()[voxel_indices]).sum()
         return torch.exp(-2j * math.pi * frequencies_hz * travel_time)
 
-    def regularization(self):
+    def regularization(self, reduction='mean'):
         s = self.slowness()
         spatial = (s[self.edges[:, 0]] - s[self.edges[:, 1]]).square().sum()
         prior = (s - self.s_ref).square().sum()
+        if reduction == 'mean':
+            spatial = spatial / max(1, len(self.edges))
+            prior = prior / self.a.numel()
+        elif reduction != 'sum':
+            raise ValueError('reduction must be mean or sum')
         return spatial, prior
 
 
-def cross_loss(d1, d2, g1, g2, weights=None):
+def cross_loss(d1, d2, g1, g2, weights=None, reduction='mean'):
     residual = (d1 * g2 - d2 * g1).abs().square()
     if weights is not None:
         weights = torch.as_tensor(weights, dtype=residual.dtype, device=residual.device)
         if not torch.isfinite(weights).all() or (weights < 0).any():
             raise ValueError('Weights must be finite and nonnegative.')
         residual = residual * weights
-    return residual.sum()
+    if reduction == 'sum':
+        return residual.sum()
+    if reduction == 'mean':
+        return residual.sum() / max(1, residual.numel())
+    raise ValueError('reduction must be mean or sum')

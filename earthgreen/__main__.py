@@ -8,17 +8,35 @@ import numpy as np
 import torch
 import yaml
 
-from .data import load_rays, station_pairs
+from .data import load_rays, station_pairs, write_frequency_selection
 from .model import EarthGreenNet, cross_loss
 from .profiles import velocity_slowness
+from .configuration import load_training_configuration
+
+
+def resolve_device(value):
+    """Resolve the requested CPU/CUDA device, rejecting unavailable GPUs."""
+    if value == 'auto':
+        return torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    try:
+        device = torch.device(value)
+    except (TypeError, RuntimeError, ValueError) as exc:
+        raise ValueError('device must be cpu, cuda, cuda:N, or auto') from exc
+    if device.type not in ('cpu', 'cuda') or (device.type == 'cpu' and device.index is not None):
+        raise ValueError('device must be cpu, cuda, cuda:N, or auto')
+    if device.type == 'cuda':
+        if not torch.cuda.is_available():
+            raise ValueError('CUDA requested but unavailable; select cpu or auto')
+        if device.index is not None and device.index >= torch.cuda.device_count():
+            raise ValueError(f'CUDA device index {device.index} is unavailable')
+    return device
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('file', type=Path)
     p.add_argument('--config', type=Path,
-                   default=Path(__file__).resolve().parents[1] / 'phd_configuration' / 'config.yaml',
-                   help='Training YAML containing lambda1 (spatial) and lambda2 (prior)')
+                   help='Training YAML; default: input directory/outputs/configuration.yaml')
     p.add_argument('--inspect', action='store_true')
     p.add_argument('--profile', type=Path, help='JSON: z_km, s_min, s_max, s_ref arrays (s/km)')
     p.add_argument('--velocity-config', type=Path, help='Preprocessing YAML; default: config.yaml next to input')
@@ -27,16 +45,30 @@ def main():
     p.add_argument('--s-ref', type=float)
     p.add_argument('--epochs', type=int, default=100)
     p.add_argument('--lr', type=float, default=0.01)
+    p.add_argument('--device', help='Override config device: cpu, cuda, cuda:N, or auto')
     p.add_argument('--lambda-spatial', type=float, help='Override config lambda1')
     p.add_argument('--lambda-prior', type=float, help='Override config lambda2')
     p.add_argument('--max-events', type=int, help='Read only the first N included events for a smoke test')
-    p.add_argument('--output', type=Path, default=Path('outputs/earthgreen'))
+    p.add_argument('--output', type=Path,
+                   help='Default: outputs/earthgreen next to the input HDF5')
     args = p.parse_args()
-    settings = yaml.safe_load(args.config.read_text())
+    args.output = args.output or args.file.resolve().parent / 'outputs' / 'earthgreen'
+    try:
+        if args.inspect:
+            settings = {}
+        else:
+            args.config, settings = load_training_configuration(args.file, args.config)
+    except ValueError as exc:
+        p.error(str(exc))
+    args.device = args.device if args.device is not None else settings.get('device', 'cpu')
+    try:
+        device = resolve_device(args.device)
+    except ValueError as exc:
+        p.error(str(exc))
     if args.lambda_spatial is None:
-        args.lambda_spatial = float(settings['lambda1'])
+        args.lambda_spatial = float(settings.get('lambda1', 1.0))
     if args.lambda_prior is None:
-        args.lambda_prior = float(settings['lambda2'])
+        args.lambda_prior = float(settings.get('lambda2', 0.1))
     if args.epochs < 1 or not np.isfinite(args.lr) or args.lr <= 0:
         p.error('epochs and lr must be positive')
     if any(not np.isfinite(x) or x < 0 for x in (args.lambda_spatial, args.lambda_prior)):
@@ -82,14 +114,20 @@ def main():
         print(json.dumps(dict(velocity_model=velocity_metadata)), flush=True)
     else:
         p.error('Supply --profile or --s-min, --s-max, --s-ref in s/km. No physical defaults are assumed.')
-    model = EarthGreenNet(*values, edges)
+    print(json.dumps(dict(device=str(device))), flush=True)
+    model = EarthGreenNet(*values, edges).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     # Immutable observations are prepared once. Double precision protects phase accuracy.
-    tensors = {id(r): (torch.from_numpy(r.indices), torch.from_numpy(r.lengths),
-                       torch.from_numpy(r.frequencies), torch.from_numpy(r.phase)) for r in rays}
+    tensors = {id(r): tuple(torch.from_numpy(array).to(device) for array in
+                           (r.indices, r.lengths, r.frequencies, r.phase)) for r in rays}
     event_pairs = defaultdict(list)
     for pair in pairs:
-        event_pairs[pair[0].event].append(pair)
+        r1, r2, i, j = pair
+        event_pairs[r1.event].append((r1, r2, torch.as_tensor(i, device=device),
+                                     torch.as_tensor(j, device=device)))
+    args.output.mkdir(parents=True, exist_ok=True)
+    write_frequency_selection(rays, args.output / "frequency_selection.json")
+    observation_count = sum(len(pair[2]) for pair in pairs)
     history = []
     for epoch in range(args.epochs):
         optimizer.zero_grad()
@@ -104,9 +142,10 @@ def main():
                         indices, lengths, freqs, _ = tensors[id(r)]
                         kernels[id(r)] = model(indices, lengths, freqs)
                 d1, d2 = tensors[id(r1)][3], tensors[id(r2)][3]
-                loss = loss + cross_loss(d1[i], d2[j], kernels[id(r1)][i], kernels[id(r2)][j])
+                loss = loss + cross_loss(d1[i], d2[j], kernels[id(r1)][i], kernels[id(r2)][j], reduction='sum')
             if not torch.isfinite(loss):
                 raise RuntimeError('Nonfinite cross loss.')
+            loss = loss / observation_count
             loss.backward()
             cross_value += loss.item()
         spatial, prior = model.regularization()
@@ -121,11 +160,15 @@ def main():
         print(json.dumps(record), flush=True)
     args.output.mkdir(parents=True, exist_ok=True)
     metadata = {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()}
+    metadata['resolved_device'] = str(device)
+    metadata['training_settings'] = settings
+    metadata['loss_reduction'] = 'mean'
+    metadata['loss_denominators'] = dict(cross=observation_count, spatial=len(edges), prior=len(ids))
     metadata['velocity_model'] = velocity_metadata
     torch.save(dict(model=model.state_dict(), optimizer=optimizer.state_dict(),
                     voxel_ids=ids, coordinates_km=xyz, configuration=metadata), args.output / 'checkpoint.pt')
     np.savez(args.output / 'slowness.npz', voxel_id=np.asarray(ids), xyz_km=xyz,
-             slowness_s_per_km=model.slowness().detach().numpy(),
+             slowness_s_per_km=model.slowness().detach().cpu().numpy(),
              s_min=values[0], s_max=values[1], s_ref=values[2])
     (args.output / 'history.json').write_text(json.dumps(history, indent=2) + '\n')
     (args.output / 'configuration.json').write_text(json.dumps(metadata, indent=2) + '\n')
