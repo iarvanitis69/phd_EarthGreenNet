@@ -5,6 +5,7 @@ import json
 import os
 import random
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -57,11 +58,20 @@ def prepare_observations(rays, event_ids, device):
     return groups, tensors
 
 
-def save_state(path, model, ids, xyz):
+def save_state(path, model, ids, xyz, *, include_grid=False):
     with torch.no_grad():
         slowness = model.slowness().cpu().numpy()
-        np.savez(path, voxel_id=ids, xyz_km=xyz, a=model.a.detach().cpu().numpy(),
-                 slowness_s_per_km=slowness, velocity_km_per_s=1 / slowness)
+        a = model.a.detach().cpu().numpy()
+    state = dict(voxel_id=ids, xyz_km=xyz, a=a, slowness_s_per_km=slowness,
+                 velocity_km_per_s=1 / slowness)
+    if include_grid:
+        ijk = np.asarray([tuple(map(int, voxel.split(','))) for voxel in ids])
+        if (ijk < 0).any():
+            raise ValueError('Direct voxel grid indexing requires nonnegative voxel IDs')
+        a_grid = np.full(tuple(ijk.max(axis=0) + 1), np.nan, dtype=a.dtype)
+        a_grid[tuple(ijk.T)] = a
+        state['a_grid'] = a_grid
+    np.savez(path, **state)
 
 
 def save_curves(path, history):
@@ -150,7 +160,7 @@ def fit(stage, folder, train, tensors, profiles, grid, settings, device, epochs,
     torch.save(dict(checkpoint, model=model.state_dict(), epoch=epochs,
                     optimizer=optimizer.state_dict(), scheduler=scheduler.state_dict()),
                folder / 'checkpoint.pt')
-    save_state(folder / 'final_state.npz', model, ids, xyz)
+    save_state(folder / 'final_state.npz', model, ids, xyz, include_grid=stage == 'final_training')
     save_curves(folder / 'loss_curves.png', history)
     selection = {}
     if validation is not None:
@@ -346,17 +356,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file', type=Path, help='Preprocessing create_input_tensor_files.hd5')
     parser.add_argument('--config', type=Path, default=Path('configuration.json'))
-    parser.add_argument('--output', type=Path, help='Run directory shared by all selected stages')
+    parser.add_argument('--output', type=Path,
+                        help='Existing run directory for continuation, or override for a new run')
     parser.add_argument('--stage', choices=('all', *STAGES), default='all',
                         help='Run one stage or the full workflow (default: all)')
     args = parser.parse_args()
     input_file = args.file.resolve()
-    output = (args.output or input_file.parent / 'outputs' / 'fnn_workflow').resolve()
+    config_file = args.config.absolute()
+    if args.output is None:
+        if args.stage not in ('all', 'exploration'):
+            parser.error(f'--stage {args.stage} requires --output pointing to an existing run')
+        timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d_%H-%M-%S_%fZ')
+        output = input_file.parent / 'outputs' / config_file.stem / timestamp
+    else:
+        output = args.output.resolve()
     try:
-        settings = json.loads(args.config.read_text(encoding='utf-8'))
+        settings = json.loads(config_file.read_text(encoding='utf-8'))
         velocity_config = settings['velocity_config']
-        velocity_config = ((args.config.resolve().parent / velocity_config) if velocity_config
+        velocity_config = ((config_file.resolve().parent / velocity_config) if velocity_config
                            else input_file.parent / 'config.yaml')
+        log('run', stage_selection=args.stage, configuration=str(config_file), output=str(output))
         run(input_file, output, settings, velocity_config, stage=args.stage)
     except (ValueError, KeyError, OSError) as exc:
         parser.error(str(exc))

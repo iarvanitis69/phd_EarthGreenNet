@@ -1,7 +1,9 @@
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import h5py
 import numpy as np
@@ -9,7 +11,7 @@ import torch
 import yaml
 
 from earthgreen.data import load_event_splits
-from earthgreen.workflow import run
+from earthgreen.workflow import main, run
 
 
 STAGE = 'create_input_tensor_files'
@@ -31,7 +33,7 @@ def write_input(path, splits):
                                  Lk_units='km', frequency_units='Hz', phase_component='L',
                                  fft_phase_rule='common_utc_reference_rfft_v2', time_reference_ns=1)
                 # The test event travels through a voxel absent from the fitted model.
-                x = int(event == 'held_out')
+                x = 0 if event == 'held_out' else 2
                 ray.create_dataset('voxel_id', data=[f'{x},0,0'], dtype=h5py.string_dtype())
                 phase = np.exp(1j * (-1.5 if station == 'A' and event == 'valid' else 0.))
                 for key, value in dict(tensor=[[x, 0., 0.]], Lk=[length], freqs=[1.],
@@ -45,6 +47,25 @@ def write_input(path, splits):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_new_runs_are_grouped_by_config_and_continuation_uses_explicit_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / 'experiment_a.json'
+            config.write_text(json.dumps(dict(velocity_config=None)))
+            args = ['earthgreen.workflow', str(root / 'input.hd5'), '--config', str(config)]
+            with patch('earthgreen.workflow.run') as execute, patch('earthgreen.workflow.log'):
+                with patch.object(sys, 'argv', [*args, '--stage', 'exploration']):
+                    main()
+                    main()
+                first, second = [call.args[1] for call in execute.call_args_list]
+                self.assertEqual(first.parent, root / 'outputs' / 'experiment_a')
+                self.assertRegex(first.name, r'^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}_\d{6}Z$')
+                self.assertNotEqual(first, second)
+                with patch.object(sys, 'argv', [*args, '--stage', 'optuna', '--output', str(first)]):
+                    main()
+                self.assertEqual(execute.call_args.args[1], first)
+                self.assertEqual(execute.call_args.kwargs['stage'], 'optuna')
+
     def test_stored_splits_fresh_fits_and_best_epoch_selection(self):
         splits = dict(training=['train_a', 'train_b'], validation=['valid'], test=['held_out'])
         with tempfile.TemporaryDirectory() as directory:
@@ -89,6 +110,10 @@ class WorkflowTests(unittest.TestCase):
             final = torch.load(output / 'final/checkpoint.pt', weights_only=False)
             self.assertEqual(final['epoch'], best['best_epoch'])
             self.assertEqual(final['training_events'], manifest['final_training'])
+            with np.load(output / 'final/final_state.npz') as state:
+                self.assertEqual(state['a_grid'].shape, (3, 1, 1))
+                self.assertEqual(state['a_grid'][2, 0, 0], state['a'][0])
+                self.assertTrue(np.isnan(state['a_grid'][:2]).all())
             test = json.loads((output / 'test.json').read_text())
             self.assertEqual(test['event_ids'], splits['test'])
             self.assertEqual(test['samples'], 1)
