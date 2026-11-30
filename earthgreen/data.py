@@ -44,7 +44,36 @@ def read_pair_frequency_records(event):
     return records
 
 
-def load_rays(path, max_events=None):
+def load_event_splits(path):
+    """Read the event IDs published by create_input_tensor_files."""
+    stage = 'create_input_tensor_files'
+    with h5py.File(path, 'r') as archive:
+        for name in (f'collections/{stage}/metrics/metrics.json',
+                     f'collections/{stage}_metadata/records/metadata/{stage}.json',
+                     f'collections/{stage}_metadata/metrics/metrics.json'):
+            if name in archive:
+                text = archive[name].asstr()[()]
+                if isinstance(text, np.ndarray):
+                    text = '\n'.join(text.tolist())
+                document = json.loads(text)
+                report = document.get('header', document).get('dataset_split')
+                if report is not None:
+                    break
+        else:
+            raise ValueError(f'{path}: missing preprocessing dataset_split in the HDF5 stage metadata')
+    splits, seen = {}, set()
+    for name in ('training', 'validation', 'test'):
+        ids = report.get('sets', {}).get(name, {}).get('event_ids')
+        if not isinstance(ids, list) or not ids or any(not isinstance(i, str) or not i for i in ids):
+            raise ValueError(f'{name} requires a nonempty list of event IDs')
+        if len(set(ids)) != len(ids) or seen.intersection(ids):
+            raise ValueError(f'Duplicate or overlapping event IDs in {name}')
+        splits[name] = sorted(ids)
+        seen.update(ids)
+    return splits
+
+
+def load_rays(path, max_events=None, *, event_ids=None):
     if max_events is not None and max_events < 1:
         raise ValueError('max_events must be positive.')
     voxel_map, coordinates, rays = {}, [], []
@@ -56,6 +85,11 @@ def load_rays(path, max_events=None):
         events = f['files'][roots[0]]
         included = f['collections/create_input_tensor_files/events/included']
         names = sorted(set(events) & set(included))
+        if event_ids is not None:
+            missing = set(event_ids).difference(names)
+            if missing:
+                raise ValueError(f'Split events missing from included HDF5 rays: {sorted(missing)}')
+            names = sorted(set(event_ids))
         if max_events is not None:
             names = names[:max_events]
         for event in names:

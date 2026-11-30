@@ -32,6 +32,61 @@ The earlier 1000-epoch baseline used lambda1=0.01 and lambda2=0.001; its saved
 configuration retains those values. The 10/100 comparison starts from the same
 reference-derived logits with Adam lr=0.01 and writes a separate run folder.
 
+## Staged FNN workflow
+
+Run `python -m earthgreen.workflow INPUT.hd5 --config configuration.json --output RUN_DIR`
+from the repository root. The preprocessing stage's HDF5 metrics document must
+contain `dataset_split.sets.<split>.event_ids` for all three splits. Use a completed
+archive and a new output directory. The velocity profile is read from the input
+directory's `config.yaml` unless `velocity_config` is set in the training JSON.
+The default seed is 42. Each sampled trial and the baseline run for 1000 epochs
+by default, controlled by `optuna.epochs`.
+
+Pass `--stage exploration`, `--stage optuna`, `--stage final` or `--stage test`
+to execute a single stage. Start with a new run directory for exploration and
+reuse the same input archive, training configuration and run directory for the
+remaining stages. Optuna reads `search_ranges.json`, final fitting reads
+`best.json`, and test reads `final/final_state.npz`. Omit `--stage` or use
+`--stage all` to run all four stages in order.
+
+1. **Exploration.** Sample 10% of the training events by default, rounding to the
+   nearest event with a minimum of one. Fit the cross loss alone. For each
+   regularizer, multiply the median positive cross-to-regularizer ratio by the
+   configured lower and upper factors. Use the configured fallback when the
+   observed ratio cannot define a valid range.
+2. **Optuna.** Fit the complete training split in each trial, with one additional
+   zero-weight baseline. Positive weights use logarithmic sampling. Score each
+   epoch after the optimizer update using the mean cross loss on validation
+   events. The minimum score determines the saved best checkpoint and trial rank.
+   Validation spatial and prior losses are evaluated at the updated parameters
+   on the fitting geometry for diagnosis.
+3. **Final fitting.** Use the winning weights and the winning checkpoint's epoch
+   to train a fresh model on training and validation events together.
+4. **Test.** Read the held-out rays after final fitting and evaluate the mean cross
+   loss. Voxels shared with the fitted model use its learned parameters. Voxels
+   first encountered in test use the reference slowness.
+
+Each fit starts from zero offsets around the reference logits with a fresh Adam
+optimizer and StepLR scheduler. Cross loss is averaged over approved pair-frequency
+samples. Spatial and prior losses are averaged over directed neighbor edges and
+represented voxels of that fit. Voxels outside those paths remain at the reference.
+The seeded sampler runs trials serially. PyTorch requests deterministic algorithms
+and warns if an operation has no deterministic implementation for the chosen device.
+Console records identify the split loading, exploration, Optuna baseline and
+sampled trials, per-epoch validation, final training and test stages. Training
+losses in the history use the parameters before the epoch update. Validation
+losses use the updated parameters.
+
+The run directory includes:
+
+- `configuration.json`, `datasets.json` and frequency selections for reproducibility.
+- `search_ranges.json`, `study.sqlite3`, `trials.csv` and `best.json` for model selection.
+- Per-fit initial and final arrays for offsets, slowness and velocity, plus
+  `history.jsonl`, `loss_curves.png` and a `checkpoint.pt`. Each validation trial
+  also saves `best_checkpoint.pt` and `best_state.npz`.
+- `test.json` with the independent test loss and sample count, and `test_state.npz`
+  with the parameter values used on the test rays.
+
 ## Data source
 
 The inspected file is:

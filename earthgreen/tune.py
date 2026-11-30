@@ -49,7 +49,7 @@ def evaluate(model, groups, tensors):
     return dict(cross_sum=total, samples=n, cross_mean=total / n)
 
 
-def train_epoch(model, optimizer, groups, tensors, lambda1, lambda2):
+def train_epoch(model, optimizer, groups, tensors, lambda1, lambda2, *, prior_indices=None):
     """Same globally averaged objective and event-wise accumulation as the production trainer."""
     optimizer.zero_grad()
     cross = 0.
@@ -60,9 +60,10 @@ def train_epoch(model, optimizer, groups, tensors, lambda1, lambda2):
             raise RuntimeError('Nonfinite training cross loss')
         loss.backward()
         cross += float(loss.detach())
-    spatial, prior = model.regularization()
+    spatial, prior = model.regularization(prior_indices=prior_indices)
     reg = lambda1 * spatial + lambda2 * prior
-    reg.backward()
+    if lambda1 or lambda2:
+        reg.backward()
     if not torch.isfinite(model.a.grad).all():
         raise RuntimeError('Nonfinite training gradients')
     record = dict(cross=cross, spatial=float(spatial.detach()), prior=float(prior.detach()),
