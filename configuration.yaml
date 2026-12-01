@@ -1,0 +1,65 @@
+seed: 42
+device: gpu
+velocity_config: null
+adam:
+  lr: 0.01
+scheduler:
+  step_size: 250
+  gamma: 0.5
+exploration:
+  fraction: 0.1
+  epochs: 100
+  range_factors:
+  - 0.01
+  - 100.0
+  fallback_ranges:
+    lambda1:
+    - 0.001
+    - 1000.0
+    lambda2:
+    - 0.001
+    - 10000.0
+optuna:
+  trials: 20
+  epochs: 400
+  early_stopping_patience: 50
+  sampler:
+    n_startup_trials: 4
+training_strategy:
+  name: standard
+  full_band:
+  - 0.5
+  - 30.0
+  stages:
+  - low_hz: 0.5
+    high_hz: 2.0
+    pilot_epochs: 20
+    epochs: 80
+  - low_hz: 0.5
+    high_hz: 5.0
+    pilot_epochs: 20
+    epochs: 80
+  - low_hz: 0.5
+    high_hz: 10.0
+    pilot_epochs: 20
+    epochs: 80
+  - low_hz: 0.5
+    high_hz: 20.0
+    pilot_epochs: 20
+    epochs: 80
+  - low_hz: 0.5
+    high_hz: 30.0
+    pilot_epochs: 20
+    epochs: 80
+final_training:
+  include_validation: false
+architecture: fnn
+eikonal:
+  geometry_archive: boundaries.hd5
+frequency_dependent_slowness:
+  enabled: false
+  reference_frequency_hz: 4.0
+  beta_min: 0.0
+  beta_max: 0.1
+  beta_step: 0.001
+  sampler: grid

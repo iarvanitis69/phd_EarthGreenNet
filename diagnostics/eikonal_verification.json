@@ -1,0 +1,58 @@
+{
+  "event": "20110314T150824_quakeml_eu.emsc_event_20110314_0000358",
+  "grid_shape": [
+    20,
+    20,
+    5
+  ],
+  "parameters": 2000,
+  "observations": 38,
+  "cross_mean": 1.6360715817369522,
+  "nonzero_gradients": 42,
+  "directional_derivative": 0.06209527842187024,
+  "finite_difference": 0.06209527469991371,
+  "relative_error": 5.993944503180734e-08,
+  "seconds": 1.8514632410078775,
+  "source_hashes": {
+    "/media/iarv/Samsung/Events/2026_11_25_17_54_43/tensor_data.hd5": "199ab63ba6524aae292bf08bac64cb256e5ff7c41f9b176e8b9f53678b5dfaee",
+    "/media/iarv/Samsung/Events/2026_11_25_17_54_43/config.yaml": "8d3f1375869d29beab113e4673c3a0d1d3652337e90377377baec103dd248050",
+    "/media/iarv/Samsung/Events/2026_11_25_17_54_43/boundaries.hd5": "bc96b1b43189535eb4dff3958d4341e24dca6523718b18cfa4289dd55fac3dd4"
+  },
+  "experiment": "Forward and gradient verification at the untrained reference state for one published training event; no optimizer or parameter fitting.",
+  "gradient_sum_l2": 55.462223805861754,
+  "gradient_mean_l2": 1.4595322054174147,
+  "directional_derivative_reduction": "SUM, matching finite_difference; divide by observations for the MEAN cross-loss",
+  "geometry_audit": {
+    "events": "training + validation only",
+    "grid_shape": [
+      20,
+      20,
+      5
+    ],
+    "domain_km": [
+      [
+        0,
+        100
+      ],
+      [
+        0,
+        100
+      ],
+      [
+        0,
+        25
+      ]
+    ],
+    "outside_sources": 0,
+    "station_records": 2053,
+    "outside_stations": 0
+  },
+  "source_code_sha256": {
+    "eikonal.py": "eaf881a38ae3c4140dd17dd7ae1e631c8dbc423d393408e4a539c2b00af56c51",
+    "eikonal_data.py": "d0df9b480b2bac896683e9b0e46fef98294dbb3595d5aea10c6071e139c8779c",
+    "architecture.py": "c690565a99afcb5f23858cb274f2e1f4cc9ea6c74a2fe26f18ee62f701770803",
+    "model.py": "356f83f1fea5139183406dd494d011b6b046470422df2c235e09635528b82cdd",
+    "workflow.py": "111a33e7a4f89e6ac060ef90f76de8e1cf45f4c43ff3b6b559561ae09313c3cf",
+    "tune.py": "6906685caaf4f4ad333a2eebbb729bff3232088409e1b341eea1c5a0b9589035"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "preprocessing": "/media/iarv/Samsung/Events/2026_11_25_17_54_43",
+  "scope": [
+    "training",
+    "validation"
+  ],
+  "events": 604,
+  "pairs": 3202,
+  "counts": {
+    "training_pairs": 2856,
+    "same_samples": 3202,
+    "same_sampling_rate": 3202,
+    "same_signal_duration": 3202,
+    "same_fft_size": 3202,
+    "same_fft_period": 3202,
+    "zero_padding_absent": 3202,
+    "same_relative_window": 3202,
+    "same_utc_start": 6,
+    "same_phase_reference": 3202,
+    "same_D_shape": 3202,
+    "on_common_fft_grid": 3202,
+    "validation_pairs": 346
+  },
+  "signal_duration_s_range": [
+    0.71,
+    6.0
+  ],
+  "fft_duration_s_range": [
+    0.71,
+    6.0
+  ],
+  "sampling_rates": [
+    100.0
+  ],
+  "examples": [
+    {
+      "split": "training",
+      "event": "20110314T150824_quakeml_eu.emsc_event_20110314_0000358",
+      "station1": "HL.SANT",
+      "station2": "HT.CMBO",
+      "fs1": 100.0,
+      "fs2": 100.0,
+      "n1": 129,
+      "n2": 129,
+      "duration1_s": 1.29,
+      "duration2_s": 1.29,
+      "fft_n1": 129,
+      "fft_n2": 129,
+      "fft_period1_s": 1.29,
+      "fft_period2_s": 1.29,
+      "padding1": 0,
+      "padding2": 0,
+      "same_relative_window": true,
+      "same_utc_start": false,
+      "same_phase_reference": true,
+      "start_difference_s": 0.12,
+      "common_frequencies": 38,
+      "same_D_shape": true,
+      "on_common_fft_grid": true
+    },
+    {
+      "split": "training",
+      "event": "20110315T074158_quakeml_eu.emsc_event_20110315_0000417",
+      "station1": "HL.SANT",
+      "station2": "HT.CMBO",
+      "fs1": 100.0,
+      "fs2": 100.0,
+      "n1": 131,
+      "n2": 131,
+      "duration1_s": 1.31,
+      "duration2_s": 1.31,
+      "fft_n1": 131,
+      "fft_n2": 131,
+      "fft_period1_s": 1.31,
+      "fft_period2_s": 1.31,
+      "padding1": 0,
+      "padding2": 0,
+      "same_relative_window": true,
+      "same_utc_start": false,
+      "same_phase_reference": true,
+      "start_difference_s": 0.09,
+      "common_frequencies": 39,
+      "same_D_shape": true,
+      "on_common_fft_grid": true
+    }
+  ],
+  "interpretation": {
+    "D_duration": "Underlying data window N/fs; elapsed first-to-last sample is (N-1)/fs.",
+    "G": "exp(-i 2 pi f T) evaluated on exactly the accepted pair frequencies. T is a propagation delay, not waveform duration. No time-domain G or independent duration is constructed.",
+    "fft_period": "If placed on the saved complete FFT grid, both kernels use NFFT/fs. Accepted bins alone are insufficient for a unique inverse FFT."
+  },
+  "source_sha256": {
+    "/media/iarv/Samsung/Events/2026_11_25_17_54_43/tensor_data.hd5": "199ab63ba6524aae292bf08bac64cb256e5ff7c41f9b176e8b9f53678b5dfaee",
+    "/media/iarv/Samsung/Events/2026_11_25_17_54_43/tensor_data_state.hd5": "e50875a109934fb4ddf7b1172c704ef6ea4b5f6d50bcc96769deec0c3fe0f9a0"
+  }
+}

@@ -121,7 +121,7 @@ class TuningTests(unittest.TestCase):
                                    '--lambda-spatial', '10', '--lambda-prior', '100']):
                 train_main()
             trained = root / 'outputs/earthgreen'
-            self.assertTrue((trained / 'configuration.json').is_file())
+            self.assertTrue((trained / 'configuration.yaml').is_file())
             with patch('sys.argv', ['diagnose', str(trained)]):
                 diagnostic_main()
             self.assertTrue((root / 'outputs/gradient_analysis_earthgreen/results.json').is_file())

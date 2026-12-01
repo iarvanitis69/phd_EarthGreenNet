@@ -25,6 +25,7 @@ class DeviceTests(unittest.TestCase):
         with patch('torch.cuda.is_available', return_value=True), \
                 patch('torch.cuda.device_count', return_value=2):
             self.assertEqual(resolve_device('auto'), torch.device('cuda'))
+            self.assertEqual(resolve_device('gpu'), torch.device('cuda'))
             self.assertEqual(resolve_device('cuda:1'), torch.device('cuda:1'))
             with self.assertRaisesRegex(ValueError, 'unavailable'):
                 resolve_device('cuda:2')

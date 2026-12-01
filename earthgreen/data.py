@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from itertools import combinations
 import warnings
 import json
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -17,9 +18,10 @@ class Ray:
     frequencies: np.ndarray
     phase: np.ndarray
     mask: np.ndarray
-    reference_ns: int
+    reference_ns: int | None
     component: str
     pair_frequency_records: dict | None = None
+    pair_token: str | None = None
 
 
 def read_pair_frequency_records(event):
@@ -48,6 +50,9 @@ def load_event_splits(path):
     """Read the event IDs published by create_input_tensor_files."""
     stage = 'create_input_tensor_files'
     with h5py.File(path, 'r') as archive:
+        if archive.attrs.get('format') == 'earthgreen_phase_only_inputs_v1':
+            from .compact import compact_splits
+            return compact_splits(archive)
         for name in (f'collections/{stage}/metrics/metrics.json',
                      f'collections/{stage}_metadata/records/metadata/{stage}.json',
                      f'collections/{stage}_metadata/metrics/metrics.json'):
@@ -73,7 +78,14 @@ def load_event_splits(path):
     return splits
 
 
-def load_rays(path, max_events=None, *, event_ids=None):
+def load_rays(path, max_events=None, *, event_ids=None, set_name='training', geometry_config=None):
+    with h5py.File(path, 'r') as archive:
+        compact = archive.attrs.get('format') == 'earthgreen_phase_only_inputs_v1'
+    if compact:
+        from .compact import load_tensor_data, physical_centers
+        dataset = load_tensor_data(path, set_name=set_name, event_ids=event_ids, max_events=max_events)
+        config = geometry_config or Path(path).parent / 'config.yaml'
+        return dataset.rays, dataset.voxel_ids, physical_centers(dataset, config), dataset.edges
     if max_events is not None and max_events < 1:
         raise ValueError('max_events must be positive.')
     voxel_map, coordinates, rays = {}, [], []
@@ -159,7 +171,17 @@ def load_rays(path, max_events=None, *, event_ids=None):
 
 def station_pairs(rays):
     """Only pair stations in one event/component with a shared UTC reference."""
-    for first, second in combinations(rays, 2):
+    candidates = combinations(rays, 2)
+    if any(ray.pair_token is not None for ray in rays):
+        groups = {}
+        for ray in rays:
+            if ray.pair_token is None:
+                raise ValueError('Cannot mix compact pair observations with station-only rays')
+            groups.setdefault(ray.pair_token, []).append(ray)
+        if any(len(group) != 2 for group in groups.values()):
+            raise ValueError('Each compact pair must contain exactly two station observations')
+        candidates = groups.values()
+    for first, second in candidates:
         if first.event != second.event:
             raise ValueError('station_pairs expects rays from a single event.')
         if first.component != second.component:
@@ -186,21 +208,3 @@ def station_pairs(rays):
         i, j = i[valid], j[valid]
         if len(i):
             yield first, second, i, j
-
-
-def write_frequency_selection(rays, output):
-    """Record the exact frequency samples used by the cross term, without training."""
-    from collections import defaultdict
-    events = defaultdict(list)
-    for ray in rays:
-        events[ray.event].append(ray)
-    records = []
-    for group in events.values():
-        for first, second, i, j in station_pairs(group):
-            source = first.pair_frequency_records[tuple(sorted((first.station, second.station)))]['source']
-            records.append(dict(event=first.event, station_1=first.station, station_2=second.station,
-                                source_hdf5_group=source, frequencies_hz=first.frequencies[i].tolist(),
-                                first_indices=i.tolist(), second_indices=j.tolist()))
-    output.write_text(json.dumps(dict(policy='common_freqs[valid_frequency_mask], then defined/approved positive station phases',
-                                      station_pairs=len(records), paired_frequency_samples=sum(len(r['frequencies_hz']) for r in records),
-                                      pairs=records), indent=2) + '\n')

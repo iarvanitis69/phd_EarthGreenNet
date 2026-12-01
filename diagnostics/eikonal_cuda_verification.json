@@ -1,0 +1,28 @@
+{
+  "experiment": "Untrained real-event forward/backward CUDA vs CPU, no optimizer or parameter fitting",
+  "event": "20110314T150824_quakeml_eu.emsc_event_20110314_0000358",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti",
+  "torch": "2.5.1",
+  "cuda_runtime": "12.4",
+  "parameter_device": "cuda:0",
+  "solver": "cuda_godunov_discrete_adjoint",
+  "gradient_device": "cuda:0",
+  "grid_shape": [
+    20,
+    20,
+    5
+  ],
+  "samples": 38,
+  "cpu_cross_mean": 1.6360715817369522,
+  "cuda_cross_mean": 1.6360715817369655,
+  "loss_absolute_difference": 1.3322676295501878e-14,
+  "cpu_gradient_l2": 1.459532205417414,
+  "cuda_gradient_l2": 1.4595322054175528,
+  "gradient_relative_difference": 9.51494144721438e-14,
+  "cuda_forward_backward_seconds": 1.6432703240134288,
+  "source_sha256": {
+    "/media/iarv/Samsung/Events/2026_11_25_17_54_43/tensor_data.hd5": "199ab63ba6524aae292bf08bac64cb256e5ff7c41f9b176e8b9f53678b5dfaee",
+    "/media/iarv/Samsung/Events/2026_11_25_17_54_43/config.yaml": "8d3f1375869d29beab113e4673c3a0d1d3652337e90377377baec103dd248050",
+    "/media/iarv/Samsung/Events/2026_11_25_17_54_43/boundaries.hd5": "bc96b1b43189535eb4dff3958d4341e24dca6523718b18cfa4289dd55fac3dd4"
+  }
+}

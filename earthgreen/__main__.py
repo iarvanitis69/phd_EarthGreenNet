@@ -8,7 +8,7 @@ import numpy as np
 import torch
 import yaml
 
-from .data import load_rays, station_pairs, write_frequency_selection
+from .data import load_rays, station_pairs
 from .model import EarthGreenNet, cross_loss
 from .profiles import velocity_slowness
 from .configuration import load_training_configuration
@@ -16,6 +16,8 @@ from .configuration import load_training_configuration
 
 def resolve_device(value):
     """Resolve the requested CPU/CUDA device, rejecting unavailable GPUs."""
+    if value == 'gpu':
+        value = 'cuda'
     if value == 'auto':
         return torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     try:
@@ -38,6 +40,8 @@ def main():
     p.add_argument('--config', type=Path,
                    help='Training YAML; default: input directory/outputs/configuration.yaml')
     p.add_argument('--inspect', action='store_true')
+    p.add_argument('--set', choices=['training', 'validation', 'test', 'pilot', 'all'],
+                   help='Published tensor_data split; default training')
     p.add_argument('--profile', type=Path, help='JSON: z_km, s_min, s_max, s_ref arrays (s/km)')
     p.add_argument('--velocity-config', type=Path, help='Preprocessing YAML; default: config.yaml next to input')
     p.add_argument('--s-min', type=float)
@@ -73,7 +77,27 @@ def main():
         p.error('epochs and lr must be positive')
     if any(not np.isfinite(x) or x < 0 for x in (args.lambda_spatial, args.lambda_prior)):
         p.error('regularization coefficients must be finite and nonnegative')
-    rays, ids, xyz, edges = load_rays(args.file, args.max_events)
+    import h5py
+    with h5py.File(args.file, 'r') as archive:
+        compact = archive.attrs.get('format') == 'earthgreen_phase_only_inputs_v1'
+    if compact:
+        args.set = args.set or 'training'
+        if args.inspect:
+            from .compact import load_tensor_data
+            dataset = load_tensor_data(args.file, set_name=args.set, max_events=args.max_events)
+            selected = defaultdict(list)
+            for ray in dataset.rays:
+                selected[ray.event].append(ray)
+            selected_pairs = [pair for group in selected.values() for pair in station_pairs(group)]
+            print(json.dumps(dict(set=args.set, events=len(selected), station_pairs=len(selected_pairs),
+                                  paired_frequency_samples=sum(len(p[2]) for p in selected_pairs),
+                                  global_voxels=len(dataset.voxel_ids), directed_neighbor_edges=len(dataset.edges),
+                                  published_sets={key: len(value) for key, value in dataset.splits.items()}), indent=2))
+            return
+    if compact and args.set in ('validation', 'test'):
+        p.error('Validation/test sets are read-only evaluation sets; use --inspect to inspect them.')
+    rays, ids, xyz, edges = load_rays(args.file, args.max_events, set_name=args.set or 'training',
+                                     geometry_config=args.velocity_config)
     events = defaultdict(list)
     for ray in rays:
         events[ray.event].append(ray)
@@ -126,7 +150,6 @@ def main():
         event_pairs[r1.event].append((r1, r2, torch.as_tensor(i, device=device),
                                      torch.as_tensor(j, device=device)))
     args.output.mkdir(parents=True, exist_ok=True)
-    write_frequency_selection(rays, args.output / "frequency_selection.json")
     observation_count = sum(len(pair[2]) for pair in pairs)
     history = []
     for epoch in range(args.epochs):
@@ -171,8 +194,13 @@ def main():
              slowness_s_per_km=model.slowness().detach().cpu().numpy(),
              s_min=values[0], s_max=values[1], s_ref=values[2])
     (args.output / 'history.json').write_text(json.dumps(history, indent=2) + '\n')
-    (args.output / 'configuration.json').write_text(json.dumps(metadata, indent=2) + '\n')
+    (args.output / 'configuration.yaml').write_text(yaml.safe_dump(metadata, sort_keys=False), encoding='utf-8')
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    if len(sys.argv) == 1:
+        from .gui import main as gui_main
+        gui_main()
+    else:
+        main()

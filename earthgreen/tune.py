@@ -11,7 +11,7 @@ import torch
 import yaml
 
 from .__main__ import resolve_device
-from .data import load_rays, station_pairs, write_frequency_selection
+from .data import load_rays, station_pairs, load_event_splits
 from .diagnose_gradients import sha256, table
 from .model import EarthGreenNet, cross_loss
 from .configuration import load_training_configuration
@@ -29,7 +29,7 @@ def split_events(names, validation_fraction, seed):
 
 def event_cross(model, group, tensors):
     loss = model.a.sum() * 0
-    kernels = {}
+    kernels = model.event_kernels(group, tensors) if hasattr(model, 'event_kernels') else {}
     for r1, r2, i, j in group:
         for ray in (r1, r2):
             if id(ray) not in kernels:
@@ -66,9 +66,14 @@ def train_epoch(model, optimizer, groups, tensors, lambda1, lambda2, *, prior_in
         reg.backward()
     if not torch.isfinite(model.a.grad).all():
         raise RuntimeError('Nonfinite training gradients')
+    if hasattr(model,'beta') and (model.beta.grad is None or not torch.isfinite(model.beta.grad).all()):
+        raise RuntimeError('Missing or nonfinite beta gradient')
     record = dict(cross=cross, spatial=float(spatial.detach()), prior=float(prior.detach()),
                   total=cross + float(reg.detach()))
     optimizer.step()
+    if hasattr(model,'project_beta'):
+        model.project_beta()
+        record['beta']=float(model.beta.detach())
     return record
 
 
@@ -185,7 +190,15 @@ def main():
     output = (args.output or Path(config['file']).resolve().parent / 'outputs' / f'optuna_lambdas_{trials}x{epochs}').resolve()
     if output == reference or reference in output.parents:
         parser.error('Use a study output outside the reference training run')
-    rays, ids, xyz, edges = load_rays(Path(config['file']), config['max_events'])
+    import h5py
+    with h5py.File(config['file'], 'r') as archive:
+        compact = archive.attrs.get('format') == 'earthgreen_phase_only_inputs_v1'
+    published = load_event_splits(config['file']) if compact else None
+    if compact and config['max_events'] is not None:
+        parser.error('Use a full-geometry reference run for published-split tuning, without --max-events')
+    selected_events = published['training'] + published['validation'] if compact else None
+    rays, ids, xyz, edges = load_rays(Path(config['file']), config['max_events'], event_ids=selected_events,
+                                     geometry_config=config.get('velocity_config'))
     np.testing.assert_array_equal(ids, cp['voxel_ids'])
     np.testing.assert_array_equal(xyz, cp['coordinates_km'])
     np.testing.assert_array_equal(edges, state['edges'].numpy())
@@ -196,7 +209,12 @@ def main():
         pairs = list(station_pairs(event))
         if pairs:
             groups[name] = [(a, b, torch.as_tensor(i, device=device), torch.as_tensor(j, device=device)) for a, b, i, j in pairs]
-    train_names, valid_names = split_events(groups, tuning['validation_fraction'], tuning['seed'])
+    if published is not None:
+        train_names, valid_names = published['training'], published['validation']
+        if set(train_names + valid_names) != set(groups):
+            parser.error('Published train/validation events have missing pairs')
+    else:
+        train_names, valid_names = split_events(groups, tuning['validation_fraction'], tuning['seed'])
     train = {name: groups[name] for name in train_names}
     valid = {name: groups[name] for name in valid_names}
     active = {id(ray): ray for group in groups.values() for pair in group for ray in pair[:2]}
@@ -205,7 +223,7 @@ def main():
     def new_model():
         return EarthGreenNet(state['s_min'].clone(), state['s_max'].clone(), state['s_ref'].clone(), state['edges'].clone()).to(device)
     init = new_model()
-    manifest = dict(loss_reduction='mean', reference_run=str(reference), checkpoint_sha256=sha256(cp_path), input_sha256=sha256(config['file']),
+    manifest = dict(split_policy='published_tensor_data' if compact else 'seeded_event_split', loss_reduction='mean', reference_run=str(reference), checkpoint_sha256=sha256(cp_path), input_sha256=sha256(config['file']),
                     source_sha256={str(p): sha256(p) for p in (Path(__file__), Path(__file__).with_name('model.py'), Path(__file__).with_name('data.py'))},
                     epochs=epochs, lr=config['lr'], device=str(device), seed=tuning['seed'], eval_every=eval_every,
                     lambda1_range=tuning['lambda1_range'], lambda2_range=tuning['lambda2_range'],
@@ -224,7 +242,6 @@ def main():
     else:
         manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
         np.savez(output / 'initial_state.npz', a=init.a.detach().cpu().numpy(), voxel_id=np.asarray(ids))
-    write_frequency_selection(rays, output / 'frequency_selection.json')
     storage = 'sqlite:///' + str(output / 'study.sqlite3')
     study = optuna.create_study(study_name='earthgreen_lambdas', storage=storage,
                                 sampler=optuna.samplers.TPESampler(seed=tuning['seed'], n_startup_trials=4),

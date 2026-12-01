@@ -3,7 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import h5py
 import numpy as np
@@ -11,7 +11,7 @@ import torch
 import yaml
 
 from earthgreen.data import load_event_splits
-from earthgreen.workflow import main, run
+from earthgreen.workflow import fit, main, run
 
 
 STAGE = 'create_input_tensor_files'
@@ -47,6 +47,32 @@ def write_input(path, splits):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_validation_early_stopping_resets_patience_and_saves_actual_epoch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            settings = yaml.safe_load((Path(__file__).resolve().parents[1]/'configuration.yaml').read_text())
+            settings['device']='cpu'
+            settings['optuna']['early_stopping_patience'] = 2
+            profile = tuple(np.array([value]) for value in (.1, .3, .2))
+            grid = (np.array(['0,0,0']), np.zeros((1,3)), np.empty((0,2),dtype=np.int64))
+            scores = [3., 3., 2., 2., 2.]
+            diagnostics = [dict(validation_cross=x,validation_spatial=0.,validation_prior=0.) for x in scores]
+            trial = MagicMock(number=0)
+            folder = Path(directory)/'trial'
+            with patch('earthgreen.workflow.train_epoch',return_value=dict(cross=1.,spatial=0.,prior=0.,total=1.)), \
+                    patch('earthgreen.workflow.observation_count',return_value=1), \
+                    patch('earthgreen.workflow.evaluate_epoch',return_value=dict(validation_cross=1.,validation_spatial=0.,validation_prior=0.)), \
+                    patch('earthgreen.workflow.validate_epoch',side_effect=diagnostics), \
+                    patch('earthgreen.workflow.save_curves'):
+                _, history, epoch, score = fit('test',folder,{}, {},profile,grid,settings,'cpu',10,(1.,.1),
+                                              validation={},trial=trial)
+            self.assertEqual(len(history),5)
+            self.assertEqual((epoch,score),(3,2.))
+            final = torch.load(folder/'checkpoint.pt',weights_only=False)
+            best = torch.load(folder/'best_checkpoint.pt',weights_only=False)
+            self.assertEqual(final['epoch'],5)
+            self.assertEqual(final['max_epochs'],10)
+            self.assertEqual(best['epoch'],3)
+
     def test_new_runs_are_grouped_by_config_and_continuation_uses_explicit_folder(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -78,7 +104,8 @@ class WorkflowTests(unittest.TestCase):
                 STUDY_AREA=dict(corners=dict(
                     bottom_SW=dict(local=[0, 0, 0], geo=[0, 0, 2]),
                     top_SW=dict(local=[0, 0, 2], geo=[0, 0, 0]))))))
-            config = json.loads((Path(__file__).resolve().parents[1] / 'configuration.json').read_text())
+            config = yaml.safe_load((Path(__file__).resolve().parents[1] / 'configuration.yaml').read_text())
+            config['device']='cpu'
             config['exploration'].update(epochs=2, range_factors=[1e-12, 1e-11])
             config['optuna'].update(epochs=3, trials=1)
             output = root / 'result'
@@ -87,7 +114,7 @@ class WorkflowTests(unittest.TestCase):
             for name, ids in splits.items():
                 self.assertEqual(manifest[name], ids)
             self.assertEqual(len(manifest['exploration']), 1)
-            self.assertEqual(manifest['final_training'], splits['training'] + splits['validation'])
+            self.assertEqual(manifest['final_training'], splits['training'])
             self.assertEqual(len(list(output.glob('trial_*'))), 2)
             for folder in (output / 'exploration', output / 'trial_000',
                            output / 'trial_001', output / 'final'):
@@ -125,9 +152,9 @@ class WorkflowTests(unittest.TestCase):
             self.assertFalse((exploration / 'study.sqlite3').exists())
             self.assertFalse((exploration / 'final').exists())
             self.assertFalse((exploration / 'test.json').exists())
-            selection = json.loads((exploration / 'exploration_frequencies.json').read_text())
-            self.assertEqual({pair['event'] for pair in selection['pairs']},
-                             set(manifest['exploration']))
+            for directory in (exploration, output):
+                self.assertFalse(list(directory.rglob('*frequenc*.json')))
+                self.assertFalse(list(directory.rglob('used_freqs*.json')))
             self.assertEqual((exploration / 'exploration/history.jsonl').read_bytes(),
                              (output / 'exploration/history.jsonl').read_bytes())
             with self.assertRaisesRegex(ValueError, 'requires .*best.json'):
@@ -136,6 +163,9 @@ class WorkflowTests(unittest.TestCase):
             self.assertFalse((exploration / 'final').exists())
             run(data, exploration, config, profile, stage='final')
             self.assertFalse((exploration / 'test.json').exists())
+            with self.assertRaisesRegex(ValueError, 'requires .*validation.json'):
+                run(data, exploration, config, profile, stage='test')
+            run(data, exploration, config, profile, stage='validation')
             run(data, exploration, config, profile, stage='test')
             for path in ('best.json', 'trials.csv', 'final/history.jsonl', 'test.json'):
                 self.assertEqual((exploration / path).read_bytes(), (output / path).read_bytes())
