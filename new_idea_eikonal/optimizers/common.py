@@ -15,6 +15,7 @@ class Result:
     solves: int
     adjoints: int
     wall_s: float
+    initial_loss: float | None = None
 
 def optimize(objective,initial_a,method,config) -> Result:
     """Never return a partially evaluated or nonfinite model after budget exhaustion."""
@@ -32,7 +33,7 @@ def optimize(objective,initial_a,method,config) -> Result:
         row=dict(iteration=iteration,**m,gradient_norm=float(np.linalg.norm(g)),solves=forward.solves-solves)
         history.append(row);logging.info('%s iteration=%d total=%.7g data=%.7g solves=%d',method,iteration,m['total'],m['data'],row['solves'])
     try:
-        evaluate(a)
+        initial_loss,_,_=evaluate(a)
         if method=='lbfgsb':
             from .lbfgsb import run
         elif method=='lsqr':
@@ -44,4 +45,4 @@ def optimize(objective,initial_a,method,config) -> Result:
         termination='Eikonal solve budget exhausted; returned best completely evaluated model'
     finally:forward.limit=None
     return Result(best[0].copy(),best[1],history,str(termination),forward.solves-solves,
-                  forward.adjoints-adjoints,time.perf_counter()-start)
+                  forward.adjoints-adjoints,time.perf_counter()-start,float(initial_loss))

@@ -9,8 +9,9 @@ import hashlib
 import io
 import json
 import logging
+import re
 from pathlib import Path
-import sys
+from zoneinfo import ZoneInfo
 import unittest
 import yaml
 import numpy as np
@@ -18,7 +19,6 @@ from .settings import load_config,config_id,DEFAULT_PATH
 from .training.checkpoint import atomic_json,load,save
 from .verification import numerical_checks,synthetic_check
 from .data.loader import load_inputs
-from .data.quality_control import audit_pairs
 from .training.epoch_loop import train,decode
 from .evaluation.metrics import evaluate
 from .forward.eikonal import Forward
@@ -41,6 +41,42 @@ def run_lock(folder):
         try:yield
         finally:fcntl.flock(handle,fcntl.LOCK_UN)
 
+@contextmanager
+def session_folder(output_root, finish):
+    """Reuse the active timestamp across stages and clear it after success."""
+    root = Path(output_root).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    pointer = root / 'session_info.txt'
+    with (root / 'session_info.txt.lock').open('a+') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(f'An inversion stage is already active under {root}') from None
+
+        name = pointer.read_text(encoding='utf-8').strip() if pointer.exists() else ''
+        if name:
+            if not re.fullmatch(r'[0-9]{4}(?:_[0-9]{2}){5}(?:_[0-9]{6})?', name):
+                raise ValueError(f'Invalid run timestamp in {pointer}')
+            folder = root / name
+            if not folder.is_dir():
+                raise FileNotFoundError(f'Active inversion folder does not exist: {folder}')
+        else:
+            now = datetime.now(ZoneInfo('Europe/Athens'))
+            folder = root / now.strftime('%Y_%m_%d_%H_%M_%S')
+            try:
+                folder.mkdir()
+            except FileExistsError:
+                folder = root / now.strftime('%Y_%m_%d_%H_%M_%S_%f')
+                folder.mkdir()
+            temporary = pointer.with_suffix('.tmp')
+            temporary.write_text(folder.name, encoding='utf-8')
+            temporary.replace(pointer)
+
+        yield folder
+        if finish:
+            pointer.unlink()
+
+
 def checks(folder,config,method):
     """Automatic state tests plus configured numerical/synthetic gates."""
     from .tests import test_core
@@ -60,7 +96,7 @@ def checks(folder,config,method):
 
 def require_gate(folder,config,method):
     path=folder/'verification.json'
-    if not path.exists():raise RuntimeError('Run --stage verify in this --run-dir first')
+    if not path.exists():raise RuntimeError('Run --stage verify for this session first')
     report=json.loads(path.read_text())
     if not report['passed'] or report['config_id']!=config_id(config) or report['implementation_id']!=implementation_id() or report['method']!=method:
         raise RuntimeError('Numerical verification is stale or failed; rerun --stage verify')
@@ -68,7 +104,7 @@ def require_gate(folder,config,method):
 def input_identity(config):
     """Stream immutable input fingerprints; never copy raw preprocessing files."""
     digest=hashlib.sha256()
-    for path in [Path(config['preprocessing'])/n for n in ('boundaries.hd5','voxel_info.hd5','config.yaml')]+[Path(config['splits_file'])]:
+    for path in [Path(config['preprocessing'])/n for n in ('boundaries.hd5','verification.hd5','voxel_info.hd5','config.yaml')]+[Path(config['splits_file'])]:
         digest.update(str(path.resolve()).encode())
         with path.open('rb') as stream:
             for block in iter(lambda:stream.read(1024**2),b''):digest.update(block)
@@ -79,52 +115,65 @@ def input_identity(config):
 def main(method,argv=None):
     parser=argparse.ArgumentParser(description='Sequential common-spacetime Eikonal inversion: '+method)
     parser.add_argument('--config',type=Path,default=DEFAULT_PATH)
-    parser.add_argument('--stage',choices=('verify','qc','pilot','train','test'),default='verify')
+    parser.add_argument('--stage',choices=('verify','pilot','train','test'),default='verify')
     parser.add_argument('--run-dir',type=Path,help='Resume exactly this existing output directory')
+    parser.add_argument('--finish-session', action='store_true',
+                        help='Clear the active session after this stage succeeds')
     args=parser.parse_args(argv);config=load_config(args.config)
-    folder=args.run_dir or Path(config['output_root'])/(method.upper()+'_'+datetime.now().strftime('%Y-%m-%d_%H-%M-%S-%f'))
-    folder=folder.resolve();folder.mkdir(parents=True,exist_ok=True)
+    if args.run_dir is not None:
+        if args.finish_session:
+            parser.error('--finish-session applies to automatic sessions only')
+        folder=args.run_dir.resolve()
+        folder.mkdir(parents=True,exist_ok=True)
+        return run_stage(folder, config, method, args.stage)
+
+    with session_folder(config['output_root'], args.finish_session or args.stage == 'test') as folder:
+        return run_stage(folder, config, method, args.stage)
+
+
+def run_stage(folder, config, method, stage):
     logging.basicConfig(level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s',
         handlers=[logging.StreamHandler(),logging.FileHandler(folder/'run.log')])
-    logging.info('run=%s method=%s stage=%s device=%s',folder,method,args.stage,config['device'])
+    logging.info('run=%s method=%s stage=%s device=%s',folder,method,stage,config['device'])
     with run_lock(folder):
         copied=folder/'configuration.yaml'
         if copied.exists() and config_id(yaml.safe_load(copied.read_text()))!=config_id(config):
             raise ValueError('Run configuration changed; choose another run directory or original config')
         if not copied.exists():copied.write_text(yaml.safe_dump(config,sort_keys=False,allow_unicode=True))
-        if args.stage=='verify':
+        if stage=='verify':
+            saved_verification = folder / 'verification.json'
+            if saved_verification.exists() and json.loads(saved_verification.read_text())['method'] != method:
+                raise ValueError('This run already belongs to a different inversion algorithm')
             report=checks(folder,config,method)
             print(json.dumps(dict(output=str(folder),verification_passed=report['passed']),ensure_ascii=False));return 0
-        if args.stage!='qc':require_gate(folder,config,method)
+        require_gate(folder,config,method)
         grid,events,splits,audit=load_inputs(config)
         atomic_json(folder/'input_audit.json',audit)
         atomic_json(folder/'datasets.json',splits)
-        qc=audit_pairs(events,splits,grid);atomic_json(folder/'quality_control.json',qc)
-        for name,value in qc['datasets'].items():
-            logging.warning('QC %s: %d pairs violate continuous physical bound; no automatic removal',name,value['violations'])
-        if args.stage=='qc':print('QC reports:',folder);return 0
         effective=deepcopy(config)
-        if args.stage=='pilot':
-            effective['search']['trials']=config['training']['pilot_trials']
-            effective['search']['startup_trials']=min(config['search']['startup_trials'],max(1,config['training']['pilot_trials']//2))
+        if stage=='pilot':
+            if 'pilot_trials' in config['training']:
+                budget=config['training']['pilot_trials']
+                effective['search']['trials']=budget
+                effective['search']['startup_trials']=min(config['search']['startup_trials'],max(1,budget//2))
             effective['optimizer']['max_iterations']=config['training']['pilot_iterations']
         identity=input_identity(config)
         manifest=dict(method=method,protocol_id=config_id(effective),input_id=identity,
                       training_ids=splits['training'],validation_ids=splits['validation'],test_ids=splits['test'],
                       source='existing boundaries event.json cart/time',device=config['device'])
-        destination=folder/('pilot' if args.stage=='pilot' else 'training');destination.mkdir(exist_ok=True)
+        destination=folder/('pilot' if stage=='pilot' else 'training');destination.mkdir(exist_ok=True)
         if (destination/'manifest.json').exists():
             if json.loads((destination/'manifest.json').read_text())!=manifest:raise RuntimeError('Input/configuration changed since checkpoint')
         else:atomic_json(destination/'manifest.json',manifest)
         (destination/'effective_configuration.yaml').write_text(yaml.safe_dump(effective,sort_keys=False))
-        if args.stage=='train':
+        if stage=='train':
             pilot=folder/'pilot/final_metrics.json'
             if not pilot.exists():raise RuntimeError('A completed pilot is mandatory before full training')
             verification=json.loads((folder/'verification.json').read_text())
             if not verification['synthetic']['physical_model_recovery_demonstrated']:
                 raise RuntimeError('Full run blocked: synthetic data loss decreased but recovery of the known slowness field was not demonstrated. Inspect reports and improve verification before a large run.')
-        if args.stage in ('pilot','train'):
-            train(destination,grid,events,splits,effective,method,pilot=args.stage=='pilot')
+        if stage in ('pilot','train'):
+            train(destination,grid,events,splits,effective,method,pilot=stage=='pilot')
             print('Completed:',destination);return 0
         checkpoint=folder/'training/checkpoint.npz'
         if not checkpoint.exists():raise RuntimeError('Final training must finish before test')

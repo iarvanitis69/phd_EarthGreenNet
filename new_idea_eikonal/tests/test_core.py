@@ -1,5 +1,6 @@
 """No real data, GPU or network required by the automated CPU suite."""
 from copy import deepcopy
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -131,8 +132,17 @@ class CoreTests(unittest.TestCase):
 
     def test_completed_optuna_trials_not_rerun_on_resume(self):
         c=deepcopy(self.c);c['search']['trials']=2;seen=[]
-        def fake(base,*args):
-            seen.append(base.copy());return Result(base+.1,dict(total=1.),[],'fixture',0,0,0.)
+        def fake(base,event,candidate,*args):
+            if not seen:
+                np.testing.assert_array_equal(candidate.xyz,event.reference.xyz)
+                self.assertEqual(candidate.t0,event.reference.t0)
+            else:
+                baseline=json.loads((Path(d)/'initial_loss.json').read_text())
+                self.assertEqual(baseline['trial'],0)
+                self.assertEqual(baseline['initial_loss'],2.)
+                self.assertEqual(baseline['score'],1.)
+            seen.append(base.copy())
+            return Result(base+.1,dict(total=1.),[],'fixture',0,0,0.,initial_loss=2.)
         with tempfile.TemporaryDirectory() as d,patch('new_idea_eikonal.spacetime.optuna_search.run_trial',fake):
             args=(Path(d),self.e,np.zeros(self.g.shape),{}, {e.id:e for e in self.events},self.f,'lsqr',c)
             first=search(*args);second=search(*args)

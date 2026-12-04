@@ -12,6 +12,10 @@ DEFAULT_PATH=Path(__file__).parent/'config/inversion.yaml'
 def load_config(path: Path=DEFAULT_PATH) -> dict:
     """Load complete explicit YAML and reject incompatible scientific policies."""
     c=yaml.safe_load(Path(path).read_text())
+    if 'preprocessing_datetime' in c:
+        run = Path(c['BASE_DIR']).expanduser() / 'Events' / c['preprocessing_datetime']
+        c['preprocessing'] = str(run)
+        c['splits_file'] = str(run / c['splits_file'])
     if c['initial_estimates']!='boundaries':raise ValueError('Use existing boundaries event.json estimates only')
     if c['device'] not in ('cpu','gpu'):raise ValueError('device must be cpu or gpu')
     lo,hi=c['velocity_bounds']
@@ -24,6 +28,12 @@ def load_config(path: Path=DEFAULT_PATH) -> dict:
               c['optimizer']['a_bound'],c['training']['epochs'],c['rays']['step_fraction'],
               c['rays']['source_radius_cells'],c['rays']['max_steps'],c['rays']['backtracks']]
     if not np.isfinite(positive).all() or min(positive)<=0:raise ValueError('Budgets/scales must be finite positive')
+    patience = c['search'].get('no_improvement_patience')
+    if patience is not None and (type(patience) is not int or patience < 1):
+        raise ValueError('no_improvement_patience must be a positive integer')
+    improvement = c['search'].get('minimum_loss_improvement', 0.)
+    if not np.isfinite(improvement) or improvement < 0:
+        raise ValueError('minimum_loss_improvement must be finite and nonnegative')
     if min(c['search']['spatial_fraction'],c['search']['time_fraction'])<=0:raise ValueError('Search fractions must be positive')
     if min(c['loss'].values())<0:raise ValueError('Loss coefficients must be nonnegative')
     if c['depth_limits_km'][0]>=c['depth_limits_km'][1]:raise ValueError('Invalid depth interval')

@@ -1,7 +1,8 @@
 # Used exclusively by new_idea_eikonal; distances km, times s; X east/Y north/Z up.
-preprocessing: /media/iarv/Samsung/Events/2026_11_25_17_54_43
-# Immutable existing inversion datasets.json, including the arrival-only events.
-splits_file: /media/iarv/Samsung/Events/2026_11_25_17_54_43/output/EIKONAL_INVERSION_2026-12-03_13-42-56/datasets.json
+BASE_DIR: /home/iarv
+preprocessing_datetime: "2026_11_28_17_39_39"
+# Published training, validation and test memberships from the same preprocessing run.
+splits_file: verification.hd5
 initial_estimates: boundaries  # existing event.json only; no external catalog or HypoInverse execution
 origin_consistency:
   coordinate_tolerance_km: 0.00001
@@ -13,8 +14,6 @@ device: cpu  # cpu or gpu; no silent CUDA fallback; SciPy LSQR/L-BFGS-B run on C
 seed: 42
 velocity_bounds: [0.8, 1.2]  # velocity factors, NOT slowness factors
 depth_limits_km: [0.0, 24.0]
-max_pick_spread_seconds: 3600.0
-min_stations: 4
 solver:
   refinement: 1
   cache_entries: 2
@@ -22,8 +21,10 @@ solver:
 search:
   spatial_fraction: 0.20
   time_fraction: 0.20
-  trials: 12
+  trials: 12  # maximum trials per event search
   startup_trials: 5
+  no_improvement_patience: 5  # completed trials after startup
+  minimum_loss_improvement: 1.0e-9  # absolute change in total loss
   # Conditional X/Y/Z suggestions stay within the clipped sphere; not uniform-volume draws.
   revisit_policy: search_again_about_saved_reference
   fixed_candidates_json: null  # optional identical proposals for controlled kernel comparison
@@ -57,7 +58,7 @@ training:
   epochs: 2
   pilot_events: 2
   pilot_validation_events: 2
-  pilot_trials: 3
+  # The pilot uses search.trials and search.startup_trials.
   pilot_iterations: 3
   # All previously selected training events are replayed, never validation/test.
 evaluation:

@@ -13,7 +13,7 @@ def consistent(reference_xyz,reference_time,other_xyz=None,other_time=None,setti
     if other_time is not None and abs((reference_time-other_time).total_seconds())>settings['time_tolerance_seconds']:
         raise ValueError('Conflicting repeated origin times')
 
-def read_origins(folder,settings):
+def read_origins(folder,settings,event_ids=None):
     """event.json is authoritative; station cart always denotes the RECEIVER.
 
     Existing station records do not repeat event XYZ/t0. If explicit repeated
@@ -29,6 +29,7 @@ def read_origins(folder,settings):
     with h5py.File(folder/'boundaries.hd5','r') as handle:
         for status,events in handle['collections/boundaries/events'].items():
             for eid,record in events.items():
+                if event_ids is not None and eid not in event_ids:continue
                 if 'event.json' not in record:continue
                 values=document(record['event.json'])['data'];event=values.get(status,next(iter(values.values())))
                 xyz=np.asarray(event['cart'],dtype=float);t0=utc(event['time'])

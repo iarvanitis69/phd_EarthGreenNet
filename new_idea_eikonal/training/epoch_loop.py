@@ -35,7 +35,7 @@ def train(folder: Path,grid,events,splits,config,method,pilot=False):
     by_id={e.id:e for e in events}
     train_ids=sorted(splits['training']);val_ids=sorted(splits['validation'])
     if pilot:
-        train_ids=train_ids[:config['training']['pilot_events']]
+        train_ids=splits.get('pilot_training',train_ids)[:config['training']['pilot_events']]
         val_ids=val_ids[:config['training']['pilot_validation_events']]
     if not train_ids or not val_ids:raise ValueError('Training and validation events required')
     checkpoint=folder/'checkpoint.npz';identifier=config_id(config)

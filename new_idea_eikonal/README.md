@@ -6,27 +6,25 @@
 
 ## Εκτέλεση
 
-Από τη ρίζα του repository, με τον interpreter `phd_conda_env_p10`:
+Από τη ρίζα του repository, με τον ίδιο αλγόριθμο και το ίδιο config σε κάθε στάδιο:
 
 ```bash
-python new_idea_eikonal/run_lsqr.py --stage verify --run-dir new_idea_eikonal/outputs/LSQR_CPU
-python new_idea_eikonal/run_lbfgsb.py --stage verify --run-dir new_idea_eikonal/outputs/LBFGSB_CPU
+python new_idea_eikonal/run_lsqr.py --stage verify
+python new_idea_eikonal/run_lsqr.py --stage pilot
 ```
 
-Το Run του PyCharm στα δύο αρχεία εκτελεί εξ ορισμού μόνο επαλήθευση, όχι
-μεγάλη πραγματική αντιστροφή. Στο τέλος εμφανίζεται ο φάκελος αποτελεσμάτων.
-Για το μικρό pilot χρησιμοποιείται ο **ίδιος** φάκελος της επαλήθευσης:
+Για L-BFGS-B, χρησιμοποίησε το `new_idea_eikonal/run_lbfgsb.py` και στις δύο εντολές.
+Η πρώτη εκτέλεση γράφει το timestamp `YYYY_MM_DD_HH_MM_SS` στο
+`<output_root>/session_info.txt`. Όλα τα στάδια γράφουν στον ίδιο φάκελο
+`<output_root>/<timestamp>`. Το αρχείο διατηρείται μεταξύ σταδίων και μετά
+από σφάλμα ή διακοπή.
 
-```bash
-python new_idea_eikonal/run_lsqr.py --stage pilot --run-dir new_idea_eikonal/outputs/LSQR_CPU
-python new_idea_eikonal/run_lbfgsb.py --stage pilot --run-dir new_idea_eikonal/outputs/LBFGSB_CPU
-```
-
-Άλλα stages: `qc` (μόνο έλεγχοι δεδομένων), `train` (πλήρες training μετά από
-περασμένο verification και ολοκληρωμένο pilot), `test` (μόνο αφού τελειώσουν
-όλα τα training epochs). Το μεγάλο training **δεν ξεκινά αυτόματα**.
-Το `--run-dir` συνεχίζει υπάρχον run. Χωρίς αυτό δημιουργείται νέος φάκελος.
-Αλλαγές configuration ή αριθμητικού κώδικα ακυρώνουν την παλιά επαλήθευση.
+Μετά το pilot, το `--stage train` τρέχει την πλήρη εκπαίδευση και το
+`--stage test` εκτελεί την τελική αξιολόγηση. Ένα επιτυχημένο `test`
+διαγράφει το `session_info.txt`. Για session που ολοκληρώνεται στο pilot,
+τρέξε το τελευταίο στάδιο με `--finish-session`. Τα αποτελέσματα παραμένουν
+στον φάκελό τους και η επόμενη αυτόματη εκτέλεση ανοίγει νέο φάκελο.
+Το `--run-dir` ανοίγει συγκεκριμένο φάκελο ανεξάρτητα από το session.
 
 ## Configuration και CPU/GPU
 
@@ -49,15 +47,22 @@ device: cpu  # ή gpu
 
 ## Ακριβείς είσοδοι
 
+Το YAML ορίζει `BASE_DIR` και `preprocessing_datetime` για τον φάκελο
+`<BASE_DIR>/Events/<preprocessing_datetime>`.
+
 * Αρχική θέση: `boundaries.hd5`,
   `collections/boundaries/events/<status>/<event>/event.json`,
   `data.<status>.cart`.
 * Αρχικός χρόνος γένεσης: στο ίδιο event record, `data.<status>.time` σε UTC.
-* Σταθμός: station record, `data.<status>.cart` και
-  `data.<status>.station_p_arrival.time`, με `reliable: true`.
+* Pairs: `verification.hd5`, πίνακας `arrival_compatibility/included`.
+* Για τους σταθμούς των included pairs, το `boundaries.hd5` δίνει
+  `data.included.cart` και `data.included.station_p_arrival.time`.
 * Πλέγμα: υπάρχον `voxel_info.hd5`, γεωμετρία και Valianatos από το αποθηκευμένο
   preprocessing `config.yaml`.
-* Memberships: το υπάρχον αρχείο `datasets.json` που ορίζει το YAML.
+* Memberships: τα `dataset_split/{pilot_training,training,verification,test}` του
+  `verification.hd5`, που δημοσιεύονται από το στάδιο `create_input_tensor_files`.
+  Το `verification` χρησιμοποιείται για validation. Υποστηρίζονται επίσης τα ήδη
+  αποθηκευμένα splits σε `tensor_data.hd5` και `datasets.json` μέσω του YAML.
 
 Δεν γίνεται λήψη δεδομένων EMSC, εκτέλεση HypoInverse ή εξωτερική αναζήτηση
 σεισμολογικών δεδομένων. Το filename `spacetime/hypoinverse.py` ακολουθεί την
@@ -72,9 +77,9 @@ device: cpu  # ή gpu
 για αριθμητικά ακριβείς διαφορές, διατηρώντας τον απόλυτο χρόνο γένεσης.
 Δεν χρησιμοποιούνται τοπικοί χρόνοι παραθύρων.
 
-Το QC διαβάζει και αναφέρει αποκλεισμούς του reader και της παραμετροποιήσιμης
-ελάχιστης πληθικότητας σταθμών. Δεν αλλάζει memberships μεταξύ συνόλων.
-Οι φυσικές παραβιάσεις αναφέρονται ανά dataset/σταθμό/ζεύγος, **δεν απορρίπτονται**.
+Η επιλογή pairs γίνεται στο preprocessing. Η αντιστροφή χρησιμοποιεί μία
+παρατήρηση ανά μοναδικό σταθμό των included pairs. Κάθε event παραμένει στο
+αρχικό split του. Events χωρίς included pairs καταγράφονται στο `input_audit.json`.
 Απουσία αβεβαιοτήτων χρησιμοποιούνται ίσα βάρη· προαιρετικό πλήρες αρχείο
 `event_id,station,sigma_seconds` επιτρέπει βάρη αντίστροφης διασποράς.
 
@@ -166,7 +171,7 @@ homogeneous convergence, curved-ray tracing, JVP/adjoint FD και checkpoints.
 python -m unittest new_idea_eikonal.tests.test_core -v
 ```
 
-Κάθε run αποθηκεύει YAML, config/code/input IDs, QC, memberships, SQLite
+Κάθε run αποθηκεύει YAML, config/code/input IDs, input audit, memberships, SQLite
 Optuna ανά event/epoch, αρχικό πεδίο βάσης, trial fields/scores/histories,
 επιλεγμένους χωροχρόνους, checkpoint, 3-D a/S/V/depth/geometry, αρχικές τιμές,
 RMSE/MAE, weighted loss terms, χρόνο, solve counts, peak RSS/GPU memory και
@@ -217,10 +222,8 @@ synthetic truth comparisons, source consistency και computational effort.
 | L-BFGS-B | 0.5522 | 0.6035 | 53 |
 
 Το μικρό δείγμα δεν επιτρέπει γενικό συμπέρασμα υπεροχής. Οι χρόνοι optimizer
-εξαιρούν φόρτωση δεδομένων, QC και verification· οι ακριβείς μετρήσεις βρίσκονται
-στο JSON. Η default `min_stations: 4` αναφέρει ρητά 421 επιπλέον αποκλεισμούς
-events χωρίς ανακατανομή των υπολοίπων μεταξύ datasets. Η ρύθμιση είναι
-παραμετροποιήσιμη και οι αποκλεισμοί αποθηκεύονται στο `input_audit.json`.
+εξαιρούν τη φόρτωση δεδομένων και τους ελέγχους εκείνου του pilot. Οι ακριβείς
+μετρήσεις βρίσκονται στο JSON.
 
 Στις πραγματικές γεωμετρίες του pilot, το ομογενές μέσο έδειξε relative RMSE
 χρόνων περίπου 21–26% στο αρχικό χονδρό solver grid και 11–13% με refinement=4.
