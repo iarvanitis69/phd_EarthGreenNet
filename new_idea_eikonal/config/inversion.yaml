@@ -19,12 +19,15 @@ solver:
   cache_entries: 2
   max_memory_mb: 1024
 search:
-  spatial_fraction: 0.20
-  time_fraction: 0.20
+  # Optional fixed bounds around the recorded hypothesis. Set them to override the fractions.
+  # radius_km: 0.5
+  # time_offsets_seconds: [-0.1, 0.1]
+  spatial_fraction: 0.30  # fraction of the nearest station distance
+  time_fraction: 0.20  # fraction of the gap between the recorded origin and earliest admitted arrival
   trials: 12  # maximum trials per event search
   startup_trials: 5
-  no_improvement_patience: 5  # completed trials after startup
-  minimum_loss_improvement: 1.0e-9  # absolute change in total loss
+  # Optional target for real events. Search continues up to trials if omitted.
+  # target_loss: 1.0e-6
   # Conditional X/Y/Z suggestions stay within the clipped sphere; not uniform-volume draws.
   revisit_policy: search_again_about_saved_reference
   fixed_candidates_json: null  # optional identical proposals for controlled kernel comparison
@@ -71,7 +74,8 @@ verification:
   homogeneous_rtol: 0.12
   ray_time_rtol: 0.25
   ray_derivative_rtol: 0.35
-  synthetic_trials: 5
+  synthetic_trials: 500  # maximum trials for the synthetic event
+  synthetic_target_loss: 1.0e-6  # stop at or below this total loss
   synthetic_iterations: 6
   synthetic_max_location_error_km: 0.5
   synthetic_max_origin_error_s: 0.15

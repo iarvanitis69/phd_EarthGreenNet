@@ -154,8 +154,12 @@ class CoreTests(unittest.TestCase):
     def test_sphere_and_time_bounds(self):
         import optuna
         region=build_region(self.f,self.e,self.c)
-        expected=.2*np.mean(np.linalg.norm(self.e.receivers-self.e.reference.xyz,axis=1))
+        expected=.3*np.min(np.linalg.norm(self.e.receivers-self.e.reference.xyz,axis=1))
         self.assertAlmostEqual(region.radius,expected)
+        self.assertEqual(self.e.reference.t0,0.)
+        half_window=.2*abs(self.e.observed.min())
+        self.assertAlmostEqual(region.time_lower,-half_window)
+        self.assertAlmostEqual(region.time_upper,half_window)
         study=optuna.create_study(sampler=optuna.samplers.TPESampler(seed=42))
         for _ in range(20):
             trial=study.ask();h=region.suggest(trial);self.assertTrue(region.contains(h));study.tell(trial,1.)

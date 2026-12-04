@@ -34,7 +34,19 @@ def load_config(path: Path=DEFAULT_PATH) -> dict:
     improvement = c['search'].get('minimum_loss_improvement', 0.)
     if not np.isfinite(improvement) or improvement < 0:
         raise ValueError('minimum_loss_improvement must be finite and nonnegative')
-    if min(c['search']['spatial_fraction'],c['search']['time_fraction'])<=0:raise ValueError('Search fractions must be positive')
+    for target in (c['search'].get('target_loss'), c['verification'].get('synthetic_target_loss')):
+        if target is not None and (not np.isfinite(target) or target < 0):
+            raise ValueError('Loss targets must be finite and nonnegative')
+    radius = c['search'].get('radius_km')
+    if radius is not None and (not np.isfinite(radius) or radius <= 0):
+        raise ValueError('radius_km must be finite and positive')
+    window = c['search'].get('time_offsets_seconds')
+    if window is not None:
+        if len(window) != 2 or not np.isfinite(window).all() or not window[0] <= 0 <= window[1] or window[0] == window[1]:
+            raise ValueError('time_offsets_seconds must be two finite offsets spanning the initial time')
+    for configured, fraction in ((radius, 'spatial_fraction'), (window, 'time_fraction')):
+        if configured is None and (not np.isfinite(c['search'][fraction]) or c['search'][fraction] <= 0):
+            raise ValueError(f'{fraction} must be finite and positive')
     if min(c['loss'].values())<0:raise ValueError('Loss coefficients must be nonnegative')
     if c['depth_limits_km'][0]>=c['depth_limits_km'][1]:raise ValueError('Invalid depth interval')
     return deepcopy(c)

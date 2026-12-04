@@ -2,7 +2,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
-from ..model.slowness import fields
 from .hypoinverse import Hypothesis
 
 @dataclass
@@ -33,15 +32,24 @@ class SearchRegion:
         return h
 
 def build_region(forward,event,config) -> SearchRegion:
-    """Reference S is the recorded a=0 field, never an evolving trial field."""
+    """Use the recorded source, admitted stations and event-relative origin time."""
     grid=forward.grid;center=event.reference.xyz.copy()
-    initial,_=fields(np.zeros(grid.shape),grid)
-    times,_=forward.times(initial,center,event.receivers)
-    radius=config['search']['spatial_fraction']*float(np.linalg.norm(event.receivers-center,axis=1).mean())
-    dt=config['search']['time_fraction']*float(times.mean())
+    search = config['search']
+    radius = search.get('radius_km')
+    if radius is None:
+        radius = search['spatial_fraction'] * float(np.linalg.norm(event.receivers - center, axis=1).min())
+
+    time_offsets = search.get('time_offsets_seconds')
+    if time_offsets is None:
+        dt = search['time_fraction'] * abs(float(event.observed.min()) - event.reference.t0)
+        time_offsets = (-dt, dt)
+    early, late = time_offsets
     lower=grid.origin.copy();upper=grid.origin+np.asarray(grid.shape)*grid.spacing
     bottom=float(grid.depth.flat[0]+grid.centers[...,2].flat[0])
     lower[2]=max(lower[2],bottom-config['depth_limits_km'][1])
     upper[2]=min(upper[2],bottom-config['depth_limits_km'][0])
-    if radius<=0 or dt<=0 or (center<lower).any() or (center>upper).any():raise ValueError('Invalid reference/search region')
-    return SearchRegion(center,radius,lower,upper,event.reference.t0-dt,event.reference.t0+dt)
+    if (not np.isfinite([radius, early, late]).all() or radius < 0
+            or not early <= 0 <= late
+            or (center < lower).any() or (center > upper).any()):
+        raise ValueError('Search requires a nonnegative radius and a time window containing the initial origin')
+    return SearchRegion(center, radius, lower, upper, event.reference.t0 + early, event.reference.t0 + late)

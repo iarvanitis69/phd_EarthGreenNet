@@ -42,7 +42,7 @@ def run_lock(folder):
         finally:fcntl.flock(handle,fcntl.LOCK_UN)
 
 @contextmanager
-def session_folder(output_root, finish):
+def session_folder(output_root, finish, verify_config=None, verify_method=None):
     """Reuse the active timestamp across stages and clear it after success."""
     root = Path(output_root).resolve()
     root.mkdir(parents=True, exist_ok=True)
@@ -60,7 +60,15 @@ def session_folder(output_root, finish):
             folder = root / name
             if not folder.is_dir():
                 raise FileNotFoundError(f'Active inversion folder does not exist: {folder}')
-        else:
+            snapshot = folder / 'configuration.yaml'
+            if verify_config is not None and snapshot.exists():
+                if config_id(yaml.safe_load(snapshot.read_text())) != config_id(verify_config):
+                    name = ''
+            report = folder / 'verification.json'
+            if verify_method is not None and report.exists():
+                if json.loads(report.read_text())['method'] != verify_method:
+                    name = ''
+        if not name:
             now = datetime.now(ZoneInfo('Europe/Athens'))
             folder = root / now.strftime('%Y_%m_%d_%H_%M_%S')
             try:
@@ -84,12 +92,13 @@ def checks(folder,config,method):
     result=unittest.TextTestRunner(stream=text,verbosity=2).run(suite)
     (folder/'automated_tests.txt').write_text(text.getvalue())
     numerical=numerical_checks(config)
-    case=folder/('synthetic_'+implementation_id()[:12]+'_'+config_id(config)[:12])
+    grid_id=grid_identity(config)
+    case=folder/('synthetic_'+implementation_id()[:12]+'_'+config_id(config)[:12]+'_'+grid_id[:12])
     synthetic=synthetic_check(config,method,case) if result.wasSuccessful() and numerical['passed'] else None
     report=dict(passed=bool(result.wasSuccessful() and numerical['passed'] and synthetic and synthetic['passed']),
                 tests_run=result.testsRun,test_failures=len(result.failures),test_errors=len(result.errors),
                 config_id=config_id(config),implementation_id=implementation_id(),method=method,
-                numerical=numerical,synthetic=synthetic)
+                grid_id=grid_id,numerical=numerical,synthetic=synthetic)
     atomic_json(folder/'verification.json',report)
     if not report['passed']:raise RuntimeError('Verification failed: real inversion blocked; see verification.json')
     return report
@@ -100,14 +109,26 @@ def require_gate(folder,config,method):
     report=json.loads(path.read_text())
     if not report['passed'] or report['config_id']!=config_id(config) or report['implementation_id']!=implementation_id() or report['method']!=method:
         raise RuntimeError('Numerical verification is stale or failed; rerun --stage verify')
+    if report.get('grid_id') != grid_identity(config):
+        raise RuntimeError('Preprocessing grid changed; rerun --stage verify')
 
-def input_identity(config):
-    """Stream immutable input fingerprints; never copy raw preprocessing files."""
+def file_digest(paths):
     digest=hashlib.sha256()
-    for path in [Path(config['preprocessing'])/n for n in ('boundaries.hd5','verification.hd5','voxel_info.hd5','config.yaml')]+[Path(config['splits_file'])]:
+    for path in paths:
         digest.update(str(path.resolve()).encode())
         with path.open('rb') as stream:
             for block in iter(lambda:stream.read(1024**2),b''):digest.update(block)
+    return digest
+
+def grid_identity(config):
+    folder=Path(config['preprocessing'])
+    return file_digest((folder/'voxel_info.hd5', folder/'config.yaml')).hexdigest()
+
+def input_identity(config):
+    """Stream immutable input fingerprints; never copy raw preprocessing files."""
+    folder=Path(config['preprocessing'])
+    paths=[folder/n for n in ('boundaries.hd5','verification.hd5','voxel_info.hd5','config.yaml')]
+    digest=file_digest([*paths,Path(config['splits_file'])])
     if config['station_weights_csv']:
         digest.update(Path(config['station_weights_csv']).read_bytes())
     return digest.hexdigest()
@@ -127,7 +148,10 @@ def main(method,argv=None):
         folder.mkdir(parents=True,exist_ok=True)
         return run_stage(folder, config, method, args.stage)
 
-    with session_folder(config['output_root'], args.finish_session or args.stage == 'test') as folder:
+    verify_config = config if args.stage == 'verify' else None
+    with session_folder(config['output_root'], args.finish_session or args.stage == 'test',
+                        verify_config=verify_config,
+                        verify_method=method if args.stage == 'verify' else None) as folder:
         return run_stage(folder, config, method, args.stage)
 
 
@@ -145,7 +169,12 @@ def run_stage(folder, config, method, stage):
             if saved_verification.exists() and json.loads(saved_verification.read_text())['method'] != method:
                 raise ValueError('This run already belongs to a different inversion algorithm')
             report=checks(folder,config,method)
-            print(json.dumps(dict(output=str(folder),verification_passed=report['passed']),ensure_ascii=False));return 0
+            result=report['synthetic']
+            print(json.dumps(dict(output=str(folder), verification_passed=report['passed'],
+                                  recorded_hypothesis=result['recorded_hypothesis'],
+                                  selected_hypothesis=result['selected_hypothesis']),
+                             ensure_ascii=False, indent=2))
+            return 0
         require_gate(folder,config,method)
         grid,events,splits,audit=load_inputs(config)
         atomic_json(folder/'input_audit.json',audit)

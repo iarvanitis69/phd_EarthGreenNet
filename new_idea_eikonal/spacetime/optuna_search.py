@@ -1,5 +1,6 @@
 """One persistent TPE study per (epoch,event), immutable base, independent trials."""
 from __future__ import annotations
+from datetime import timedelta
 import hashlib
 import json
 from pathlib import Path
@@ -7,7 +8,7 @@ import pickle
 import os
 import optuna
 import numpy as np
-from .hypoinverse import Hypothesis
+from .hypoinverse import Hypothesis, utc
 from .search_bounds import build_region
 from ..training.trial_runner import run_trial
 from ..training.checkpoint import save,load,atomic_json,field_hash
@@ -84,35 +85,44 @@ def search(folder: Path,event,base,previous,events_by_id,forward,method,config):
             queued=sum('schedule_index' in t.user_attrs for t in study.trials)
             for index,proposal in enumerate(schedules[event.id][queued:],start=queued):
                 study.enqueue_trial(proposal,user_attrs={'schedule_index':index})
-    patience = config['search'].get('no_improvement_patience')
+    target_loss = config['search'].get('target_loss')
+    patience = config['search'].get('no_improvement_patience') if target_loss is None else None
     tolerance = config['search'].get('minimum_loss_improvement', 0.)
     startup = config['search']['startup_trials']
     completed = 0
     stagnant = 0
     reference_loss = np.inf
+    best_loss = np.inf
 
     def track_progress(trial):
-        nonlocal completed, stagnant, reference_loss
+        nonlocal completed, stagnant, reference_loss, best_loss
         if trial.state != optuna.trial.TrialState.COMPLETE:
             return
         completed += 1
+        best_loss = min(best_loss, trial.value)
         if trial.value < reference_loss - tolerance:
             reference_loss = trial.value
             stagnant = 0
         elif completed > startup:
             stagnant += 1
 
-    def stop_on_plateau(study, trial):
+    def reached_target():
+        return target_loss is not None and best_loss <= target_loss
+
+    def reached_plateau():
+        return patience is not None and stagnant >= patience
+
+    def stop_when_done(study, trial):
         track_progress(trial)
-        if patience is not None and stagnant >= patience:
+        if reached_target() or reached_plateau():
             study.stop()
 
     for trial in study.get_trials(deepcopy=False):
         track_progress(trial)
     budget = config['search']['trials']
-    if completed < budget and (patience is None or stagnant < patience):
+    if completed < budget and not (reached_target() or reached_plateau()):
         study.optimize(objective, n_trials=budget-completed,
-                       callbacks=[persist_sampler, stop_on_plateau])
+                       callbacks=[persist_sampler, stop_when_done])
     best=study.best_trial
     a,state=load(folder/best.user_attrs['artifact'])
     h=state['candidate'];candidate=Hypothesis(np.asarray(h['xyz']),h['t0'])
@@ -128,8 +138,20 @@ def search(folder: Path,event,base,previous,events_by_id,forward,method,config):
             effort['completed_optimizer_wall_s']+=record['wall_s']
             proposals.append(dict(trial.params))
         elif trial.state==optuna.trial.TrialState.FAIL:effort['failed_trials']+=1
-    effort['search_termination'] = ('loss_plateau' if patience is not None and stagnant >= patience
-                                    else 'trial_limit')
+    if target_loss is not None:
+        effort['target_loss'] = target_loss
+    if reached_target():
+        effort['search_termination'] = 'target_loss_reached'
+    elif reached_plateau():
+        effort['search_termination'] = 'loss_plateau'
+    else:
+        effort['search_termination'] = 'trial_limit'
+    anchor = utc(event.anchor_utc)
+    state['recorded_hypothesis'] = dict(xyz_km=event.reference.xyz.tolist(), t0_s=event.reference.t0,
+                                       origin_time_utc=(anchor+timedelta(seconds=event.reference.t0)).isoformat())
+    state['selected_hypothesis'] = dict(xyz_km=candidate.xyz.tolist(), t0_s=candidate.t0,
+                                       origin_time_utc=(anchor+timedelta(seconds=candidate.t0)).isoformat())
+    state['origin_shift_ms'] = 1000 * (candidate.t0 - event.reference.t0)
     state['study_effort']=effort
     atomic_json(folder/'completed_proposals.json',proposals)
     atomic_json(folder/'selected.json',dict(trial=best.number,**state))

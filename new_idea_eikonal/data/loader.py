@@ -110,16 +110,15 @@ def load_inputs(config: dict) -> tuple[Grid, list[Event], dict, dict]:
                 raise ValueError(f'{eid}: published pair stations missing from boundaries: {sorted(missing)}')
             receivers = np.asarray([receiver_records[sid]['cart'] for sid in stations], dtype=float)
             arrivals = [utc(receiver_records[sid]['station_p_arrival']['time']) for sid in stations]
-            anchor = min(arrivals)
             if sigmas and any((eid, sid) not in sigmas for sid in stations):
                 raise ValueError('Incomplete weights CSV')
             weights = np.array([1 / sigmas[eid, sid]**2 if sigmas else 1. for sid in stations])
-            xyz, t0, metadata = origins[eid]
+            xyz, anchor, metadata = origins[eid]
             if not grid.contains(xyz) or any(not grid.contains(receiver) for receiver in receivers):
                 raise ValueError(f'{eid}: published event or receiver outside the inversion grid')
             events.append(Event(eid, stations, receivers,
                 np.array([(arrival - anchor).total_seconds() for arrival in arrivals]), weights,
-                Hypothesis(xyz.copy(), (t0 - anchor).total_seconds()), anchor.isoformat(),
+                Hypothesis(xyz.copy(), 0.), anchor.isoformat(),
                 dict(source=config['initial_estimates'], metadata=metadata,
                      weights='inverse variance' if sigmas else 'uniform; no uncertainties supplied'),
                 station_pairs=pairs))

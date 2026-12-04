@@ -1,16 +1,17 @@
 """Numerical reports and small synthetic recovery; real runs require passed gates."""
 from __future__ import annotations
 from copy import deepcopy
+from datetime import timedelta
 from pathlib import Path
 import tempfile
 import time
 import numpy as np
-from scipy.special import logit
 from eikonal_inversion.data import Grid
 from .data.loader import Event
-from .spacetime.hypoinverse import Hypothesis
+from .spacetime.hypoinverse import Hypothesis, utc
 from .forward.eikonal import Forward
-from .model.slowness import fields
+from .model.grid import load_model
+from .model.slowness import fields, from_slowness
 from .loss.total_loss import Objective
 from .optimizers.common import optimize
 from .gradients.ray_sensitivity import ray_matrix
@@ -18,27 +19,38 @@ from .spacetime.optuna_search import search
 from .training.checkpoint import atomic_json
 from .evaluation.metrics import evaluate
 
-def small_problem(config,generation_refinement=None):
-    """Known nonuniform S, source offsets and t0 offsets, no observational noise."""
+def small_problem(config,generation_refinement=None,*,event_count=3):
+    """Small isolated fixture for numerical checks and unit tests."""
     shape=(3,3,3);spacing=np.array([.6,.7,.5]);origin=np.zeros(3)
     centers=np.stack(np.meshgrid(*[(np.arange(n)+.5)*h for n,h in zip(shape,spacing)],indexing='ij'),axis=-1)
     ref=np.full(shape,.2);low,high=config['velocity_bounds']
     grid=Grid(centers,origin,spacing,1.5-centers[...,2],ref,ref/high,ref/low)
-    # A smooth known anomaly around the true reference parametrization.
-    reference_a=logit((ref-grid.minimum)/(grid.maximum-grid.minimum))
-    true_a=reference_a+.35*np.exp(-np.sum((centers-[.9,1.05,.75])**2,axis=-1)/.4)
+    return synthetic_problem(grid,config,generation_refinement,event_count=event_count)
+
+
+def synthetic_problem(grid,config,generation_refinement=None,*,event_count):
+    """Generate arrivals and a smooth known anomaly on the supplied grid."""
+    fixture_extent=np.array([1.8,2.1,1.5])
+    scale=np.array(grid.shape)*grid.spacing/fixture_extent
+    fixture_centers=(grid.centers-grid.origin)/scale
+    reference_a=from_slowness(grid.reference,grid)
+    anomaly=.35*np.exp(-np.sum((fixture_centers-[.9,1.05,.75])**2,axis=-1)/.4)
+    true_a=reference_a+anomaly
     s,_=fields(true_a,grid);cfg=deepcopy(config)
     if generation_refinement is not None:cfg['solver']['refinement']=generation_refinement
     generator=Forward(grid,cfg);rng=np.random.default_rng(config['seed'])
-    receivers=rng.uniform([.05,.05,1.3],[1.75,2.05,1.48],size=(16,3))
+    receivers=grid.origin+scale*rng.uniform([.05,.05,1.3],[1.75,2.05,1.48],size=(16,3))
     events=[];truth={}
-    for k,xyz in enumerate(([.27,.39,.22],[1.32,1.53,.32],[.55,1.51,.27])):
-        h=Hypothesis(np.array(xyz),-1.5-.1*k)
-        reference=Hypothesis(h.xyz+[.03,-.02,.01],h.t0+.02)
+    source_positions=([.27,.39,.22],[1.32,1.53,.32],[.55,1.51,.27])
+    for k,xyz in enumerate(source_positions[:event_count]):
+        xyz=grid.origin+scale*np.asarray(xyz)
+        reference_time=utc('2000-01-01T00:00:00Z')+timedelta(seconds=-1.48-.1*k)
+        h=Hypothesis(np.array(xyz),-.02)
+        reference=Hypothesis(h.xyz+[.03,-.02,.01],0.)
         times,_=generator.times(s,h.xyz,receivers)
         eid=f'synthetic_{k}'
         events.append(Event(eid,tuple(f'S{i:02d}' for i in range(len(receivers))),receivers.copy(),
-                            h.t0+times,np.ones(len(receivers)),reference,'2000-01-01T00:00:00+00:00',dict(synthetic=True)))
+                            h.t0+times,np.ones(len(receivers)),reference,reference_time.isoformat(),dict(synthetic=True)))
         truth[eid]=h
     return grid,events,true_a,truth
 
@@ -101,18 +113,23 @@ def numerical_checks(config):
                 limitation='First-order finite-grid accuracy is separate from exact differentiation. A failed geometric ray J does not substitute for the verified discrete Jacobian; ray mode is blocked when it fails.')
 
 def synthetic_check(config,method,output):
-    """End-to-end blind TPE plus common S updates, with truth used only in evaluation."""
+    """Search one synthetic event, using its known model only for evaluation."""
     cfg=deepcopy(config);cfg['search']['trials']=config['verification']['synthetic_trials']
     cfg['search']['startup_trials']=min(cfg['search']['startup_trials'],max(1,cfg['search']['trials']//3))
+    if 'synthetic_target_loss' in config['verification']:
+        cfg['search']['target_loss']=config['verification']['synthetic_target_loss']
     cfg['optimizer']['max_iterations']=config['verification']['synthetic_iterations']
     cfg['search']['fixed_candidates_json']=None
-    grid,events,true_a,truth=small_problem(cfg)
-    forward=Forward(grid,cfg);base=np.zeros(grid.shape);selected={};by_id={e.id:e for e in events}
-    before=evaluate(forward,base,events,{},cfg)
+    preprocessing=Path(config['preprocessing'])
+    grid=load_model(preprocessing,cfg)
+    grid,events,true_a,truth=synthetic_problem(grid,cfg,event_count=1)
+    event,=events
+    forward=Forward(grid,cfg)
+    initial=np.zeros(grid.shape)
+    before=evaluate(forward,initial,events,{},cfg)
     output.mkdir(parents=True,exist_ok=True)
-    for event in events:
-        base,h,_=search(output/event.id,event,base,selected,by_id,forward,method,cfg)
-        selected[event.id]=h
+    base,h,trial=search(output/event.id,event,initial,{}, {event.id:event},forward,method,cfg)
+    selected={event.id:h}
     after=evaluate(forward,base,events,selected,cfg)
     true_s,_=fields(true_a,grid);final_s,_=fields(base,grid);initial_s,_=fields(np.zeros(grid.shape),grid)
     model_error=float(np.linalg.norm(final_s-true_s)/np.linalg.norm(true_s))
@@ -135,15 +152,21 @@ def synthetic_check(config,method,output):
             and max(r['location_error_km'] for r in sources)<=cfg['verification']['synthetic_max_location_error_km']
             and max(abs(r['origin_error_s']) for r in sources)<=cfg['verification']['synthetic_max_origin_error_s'])
     report=dict(passed=bool(passed),method=method,initial=before,final=after,source_recovery=sources,
+                recorded_hypothesis=dict(event=event.id,**trial['recorded_hypothesis']),
+                selected_hypothesis=dict(event=event.id,**trial['selected_hypothesis'],
+                                         reference_origin_utc=event.anchor_utc,
+                                         origin_shift_ms=trial['origin_shift_ms'],
+                                         loss=trial['score'],search=trial['study_effort']),
                 physical_model_recovery_demonstrated=bool(model_error<initial_model_error),
                 final_slowness_relative_error=model_error,
                 initial_slowness_relative_error=initial_model_error,
-                solves=forward.solves,inversion_shape=grid.shape,generation_refinement=cfg['solver']['refinement'],
+                solves=forward.solves,inversion_shape=grid.shape,
+                voxel_source=str((preprocessing/'voxel_info.hd5').resolve()),generation_refinement=cfg['solver']['refinement'],
                 same_grid_recovery_inverse_crime=True,
                 independent_finer_grid_noisy_evaluation_MSE_s2=float(np.mean(fine_losses)),
                 noise_sigma_s=.001,
                 limitation='Joint spacetime/voxel inversion is nonunique. Error thresholds measure this small controlled case only; truth was never enqueued into TPE. The finer-grid diagnostic is evaluation, not a claim of independent-grid recovery.')
     atomic_json(output/'report.json',report)
     np.savez_compressed(output/'fields.npz',initial_a=np.zeros(grid.shape),final_a=base,true_a=true_a,
-                        final_slowness=final_s,true_slowness=true_s)
+                        final_slowness=final_s,true_slowness=true_s,voxel_centers_km=grid.centers)
     return report
