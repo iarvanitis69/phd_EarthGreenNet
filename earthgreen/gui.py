@@ -60,12 +60,16 @@ def progress_line(record):
     for key, label in (('cross','cross active'), ('full_cross','cross full'),
                        ('validation_active_cross','val active'), ('validation_cross','val full'),
                        ('best_validation_cross','best val full'), ('beta','beta'),
+                       ('beta_best','beta best'), ('best_cross','best cross'), ('reduction_percent','reduction %'),
                        ('total','total'), ('cross_mean','cross mean'), ('lr','lr')):
         if key in record:
             parts.append(f'{label}={record[key]:.7g}')
     if 'observations' in record:
-        parts.append(f"N={record['observations']}/{record['full_observations']}")
-    for key in ('trial', 'best_epoch', 'patience', 'epochs', 'next_epoch', 'events', 'samples'):
+        count = str(record['observations'])
+        if 'full_observations' in record:
+            count += '/' + str(record['full_observations'])
+        parts.append('N=' + count)
+    for key in ('trial', 'trials', 'best_epoch', 'patience', 'epochs', 'next_epoch', 'events', 'samples'):
         if record.get(key) is not None:
             parts.append(f'{key}={record[key]}')
     for key in ('requested_device', 'device', 'solver'):
@@ -109,7 +113,7 @@ class Application:
         self.training.bind('<Double-Button-1>', lambda _: self.open_selected())
         run_actions = ttk.Frame(left)
         run_actions.pack(fill='x', pady=5)
-        self.create_button = ttk.Button(run_actions, text='Create new', command=self.create_selected, state='disabled')
+        self.create_button = ttk.Button(run_actions, text='Create', command=self.create_selected, state='disabled')
         self.create_button.pack(side='left', fill='x', expand=True)
         self.open_button = ttk.Button(run_actions, text='Open', command=self.open_selected, state='disabled')
         self.open_button.pack(side='left', fill='x', expand=True, padx=4)
@@ -259,9 +263,9 @@ class Application:
             value = self.selected_settings()
             self.editor.delete('1.0','end'); self.editor.insert('1.0',yaml.safe_dump(value,sort_keys=False))
             if self.run is None:
-                self.message.set(f'New runs will use {run_prefix(value)}<date>_<time>. Click Create new.')
+                self.message.set(f'New runs will use {run_prefix(value)}<date>_<time>. Click Create.')
             else:
-                self.message.set('Strategy applied to the editor. Save for this run, or Create new for a separate run.')
+                self.message.set('Strategy applied to the editor. Save for this run, or Create for a separate run.')
         except (ValueError, TypeError, KeyError, yaml.YAMLError) as exc:
             messagebox.showerror('Training Strategy',str(exc),parent=self.root)
 
@@ -314,6 +318,8 @@ class Application:
     def clear_run(self):
         self.run = None; self.run_text.set('Select a Training Run or a model for a new run.')
         self.delete_button.configure(state='disabled')
+        self.open_button.configure(state='disabled')
+        for button in self.device_buttons:button.configure(state='disabled' if self.busy else 'normal')
         self.editor.delete('1.0', 'end'); self.save_button.configure(state='disabled')
         for button in self.buttons.values(): button.configure(state='disabled')
         for value in self.step_labels.values(): value.set('-')
@@ -345,11 +351,10 @@ class Application:
         self.show_preprocessing_configuration(self.selected_preprocessing)
         self.training_paths = training_runs(self.selected_preprocessing)
         self.training.delete(0, 'end')
-        self.training.insert('end', '+ Create new Training Run')
         for path in self.training_paths: self.training.insert('end', path.name)
         self.clear_run()
         self.create_button.configure(state='normal')
-        self.open_button.configure(state='normal')
+        self.open_button.configure(state='disabled')
 
     def show_preprocessing_configuration(self, directory):
         self.preprocessing_editor.configure(state='normal')
@@ -371,9 +376,7 @@ class Application:
         if self.busy: return
         selected = self.training.curselection()
         if not selected: return
-        if selected[0] == 0:
-            self.clear_run()
-        elif self.run is None or self.run.path != self.training_paths[selected[0]-1]:
+        if self.run is None or self.run.path != self.training_paths[selected[0]]:
             self.open_selected()
 
     def create_selected(self):
@@ -382,9 +385,9 @@ class Application:
             value = self.selected_settings()
             path = create_run(self.selected_preprocessing,self.template,settings=value)
             self.training_paths=training_runs(self.selected_preprocessing)
-            self.training.delete(0,'end'); self.training.insert('end','+ Create new Training Run')
+            self.training.delete(0,'end')
             for candidate in self.training_paths:self.training.insert('end',candidate.name)
-            self.training.selection_set(self.training_paths.index(path)+1)
+            self.training.selection_set(self.training_paths.index(path))
             self.open_selected()
         except (OSError,ValueError,KeyError,TypeError,yaml.YAMLError) as exc:
             messagebox.showerror('Create Training Run',str(exc),parent=self.root)
@@ -392,17 +395,17 @@ class Application:
     def delete_selected(self):
         if self.busy: return
         selected=self.training.curselection()
-        if not selected or selected[0]==0:return
-        path=self.training_paths[selected[0]-1]
+        if not selected:return
+        path=self.training_paths[selected[0]]
         if not messagebox.askyesno('Delete Training Run',
                 f'Delete this Training Run and all its results?\n\n{path}\n\nThis cannot be undone. The preprocessing input will be kept.',parent=self.root):return
         try:
             delete_run(self.selected_preprocessing,path)
             self.training_paths=training_runs(self.selected_preprocessing)
-            self.training.delete(0,'end');self.training.insert('end','+ Create new Training Run')
+            self.training.delete(0,'end')
             for candidate in self.training_paths:self.training.insert('end',candidate.name)
-            self.training.selection_set(0)
             self.clear_run()
+            self.open_button.configure(state='disabled')
             self.message.set(f'Deleted Training Run: {path.name}')
         except (OSError,ValueError,KeyError,TypeError) as exc:
             messagebox.showerror('Delete Training Run',str(exc),parent=self.root)
@@ -411,14 +414,13 @@ class Application:
         if self.busy: return
         selected = self.training.curselection()
         if not selected: return
-        if selected[0] == 0:
-            self.create_selected(); return
         try:
-            path = self.training_paths[selected[0]-1]
+            path = self.training_paths[selected[0]]
             if self.run is None or self.run.path != path:
                 self.clear_live_output()
             self.run = TrainingRun(path)
             self.delete_button.configure(state='normal')
+            self.open_button.configure(state='normal')
             self.run_text.set(str(path))
             self.editor.delete('1.0', 'end')
             self.editor.insert('1.0', yaml.safe_dump(self.run.settings, sort_keys=False))
@@ -445,6 +447,8 @@ class Application:
 
     def refresh_progress(self):
         if self.run is None: return
+        device_state='disabled' if self.busy or self.run.is_running() else 'normal'
+        for button in self.device_buttons:button.configure(state=device_state)
         progress = optuna_progress(self.run.path, self.run.settings)
         self.resume_button.configure(state='normal' if progress['resumable'] and not self.busy else 'disabled')
         can_stop = progress['status'] == 'running' and progress['stop_supported'] and not progress['stop_requested']
@@ -526,7 +530,8 @@ class Application:
         if not value:
             self.create_button.configure(state='normal' if getattr(self,'selected_preprocessing',None) else 'disabled')
             selected=self.training.curselection()
-            self.delete_button.configure(state='normal' if selected and selected[0]>0 else 'disabled')
+            self.delete_button.configure(state='normal' if selected else 'disabled')
+            self.open_button.configure(state='normal' if selected else 'disabled')
         self.refresh_status()
 
     def execute(self, step, *, resume=False):
@@ -548,9 +553,9 @@ class Application:
                 destination=self.run.model_destination()
                 self.run=TrainingRun(destination);self.run_text.set(str(destination))
                 self.training_paths=training_runs(self.selected_preprocessing)
-                self.training.delete(0,'end');self.training.insert('end','+ Create new Training Run')
+                self.training.delete(0,'end')
                 for candidate in self.training_paths:self.training.insert('end',candidate.name)
-                self.training.selection_set(self.training_paths.index(destination)+1)
+                self.training.selection_set(self.training_paths.index(destination))
             except (OSError,ValueError) as exc:
                 messagebox.showerror('Training Run',str(exc),parent=self.root);return
         selected_run = self.run
@@ -571,9 +576,15 @@ class Application:
         lines = []
         for _ in range(200):
             try:
-                lines.append(progress_line(self.progress_events.get_nowait()))
+                record = self.progress_events.get_nowait()
             except queue.Empty:
                 break
+            try:
+                lines.append(progress_line(record))
+            except (KeyError, TypeError, ValueError) as exc:
+                # A display-only event must not stop polling or strand the
+                # completion message while the training worker keeps running.
+                lines.append(f'Progress display error ({exc}): '+json.dumps(record,default=str))
         if lines:
             self.live_output.configure(state='normal')
             self.live_output.insert('end', '\n'.join(lines)+'\n')

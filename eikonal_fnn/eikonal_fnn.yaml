@@ -1,0 +1,26 @@
+# Used only by eikonal_fnn.py; the direct inversion implementation is unchanged.
+inversion_config: ../eikonal_inversion/eikonal_inversion.yaml  # Shared physical inputs, bounds, solver and loss normalization; relative to this YAML.
+baseline_run: null  # Optional direct inversion run; inherits its saved physical settings, exact splits and lambdas.
+device: cpu  # cpu or gpu; both the FNN and numerical Eikonal/adjoint use the selected backend.
+seed: 42  # Identical fresh initialization for each independent FNN fit/trial.
+torch_threads: 1  # CPU threads for FNN array operations.
+hidden_layers: [128, 128, 128]  # Coordinate input=3, linear output=1; configurable hidden widths.
+activation: tanh  # tanh, relu or silu in every hidden layer; no output activation.
+learning_rate: 0.001  # Adam learning rate, weights and biases only.
+epochs: 200  # Full-training epochs; validation never contributes gradients.
+lambda1: 1.0  # Spatial coefficient when no baseline run supplies its selected coefficient.
+lambda2: 0.1  # Prior coefficient when no baseline run supplies its selected coefficient.
+optuna:  # Independent secondary experiment; never overwrites the common-coefficient fit.
+  enabled: false  # Explicitly enable before creating a new run.
+  trials: 20  # Persistent trials, each freshly initialized at the reference model.
+  epochs: 100  # Training epochs per trial; objective is validation arrival loss only.
+  learning_rate_min: 0.0001  # Logarithmic search lower bound.
+  learning_rate_max: 0.01  # Logarithmic search upper bound.
+  widths: [64, 128, 256]  # Hidden-layer width choices.
+  depths: [2, 3, 4]  # Number of hidden layers.
+  activations: [tanh]  # Activation choices for the secondary experiment.
+  tune_regularization: false  # true also searches lambdas; primary comparison keeps common lambdas.
+  lambda1_min: 1.0e-8  # Secondary spatial-coefficient search lower bound.
+  lambda1_max: 100.0  # Secondary spatial-coefficient search upper bound.
+  lambda2_min: 1.0e-8  # Secondary prior-coefficient search lower bound.
+  lambda2_max: 100.0  # Secondary prior-coefficient search upper bound.

@@ -1,0 +1,222 @@
+BASE_DIR: /media/iarv/Samsung/Events
+pipeline_workers: 6
+tracking_backend: hdf5
+hdf5_path: project_data.h5
+tracking_write_batch_size: 100
+min_magnitude_acquisition: 2.0
+max_event_depth_acquisition: 25.0
+preset_on_data_acquisition: 30
+offset_on_data_acquisition: 240
+k: 5
+velocity_model: velocity_model_valianatos
+velocity_model_valianatos:
+  depth_bin_edges_km:
+  - 0.0
+  - 1.0
+  - 3.0
+  - 8.0
+  - 12.0
+  - 16.0
+  - 18.0
+  - 22.0
+  - 26.0
+  Vp:
+  - 4.0
+  - 4.3
+  - 4.8
+  - 5.2
+  - 5.5
+  - 5.8
+  - 6.1
+  - 6.6
+  Vp_per_Vs: 1.777
+velocity_model_papadimitriou_2015:
+  depth_bin_edges_km:
+  - 0.0
+  - 1.0
+  - 3.0
+  - 8.0
+  - 12.0
+  - 16.0
+  - 18.0
+  - 22.0
+  - 26.0
+  Vp:
+  - 4.72
+  - 4.77
+  - 4.97
+  - 5.75
+  - 5.92
+  - 6.28
+  - 6.48
+  - 7.02
+  Vp_per_Vs: 1.777
+FIX_GLITCHES_WITH_INTERPOLATION: false
+must_contain_all_3_channels: false
+minSnr: 3
+minEventDuration: 3
+maxEventDuration: 240
+minDepth: 0
+maxDepth: 25
+low_frequency: 0.5
+high_frequency: 30
+cut_pre_arrival_seconds: 0.2
+cut_event_s_margin_seconds: 0.2
+taper_duration_seconds: 0.2
+cut_estimated_s_margin_seconds: 0
+cut_minimum_duration_reference_seconds: 0.5
+filter_padding_seconds: 3.0
+p_polarization_window_seconds: 1.0
+p_polarization_min_rectilinearity: 0.7
+station_p_sta_seconds: 0.5
+station_p_lta_seconds: 5.0
+station_p_trigger_on: 3.0
+station_p_trigger_off: 1.5
+station_p_aic_before_seconds: 1.0
+station_p_aic_after_seconds: 0.5
+station_p_noise_seconds: 2.0
+station_p_noise_guard_seconds: 0.1
+station_p_signal_seconds: 0.5
+station_p_min_velocity_km_s: 3.0
+station_p_max_velocity_km_s: 8.0
+station_p_travel_margin_seconds: 2.0
+station_s_min_velocity_km_s: 1.5
+station_s_max_velocity_km_s: 4.5
+station_s_min_p_travel_ratio: 1.2
+station_s_max_p_travel_ratio: 2.5
+station_s_min_p_gap_seconds: 0.1
+station_s_travel_margin_seconds: 2.0
+p_wave_search_seconds: 5.0
+snr_noise_seconds: 30.0
+snr_signal_seconds: 30.0
+snr_noise_guard_seconds: 1.0
+snr_min_noise_seconds: 1.0
+STUDY_AREA:
+  corners:
+    top_SW:
+      geo:
+      - 36.145722686
+      - 25.07843235
+      - -1.0
+      local:
+      - 0.0
+      - 0.0
+      - 25.0
+    top_SE:
+      geo:
+      - 36.145722686
+      - 26.179017444
+      - -1.0
+      local:
+      - 100.0
+      - 0.0
+      - 25.0
+    top_NE:
+      geo:
+      - 37.045044292
+      - 26.179017444
+      - -1.0
+      local:
+      - 100.0
+      - 100.0
+      - 25.0
+    top_NW:
+      geo:
+      - 37.045044292
+      - 25.07843235
+      - -1.0
+      local:
+      - 0.0
+      - 100.0
+      - 25.0
+    bottom_SW:
+      geo:
+      - 36.145722686
+      - 25.07843235
+      - 24.0
+      local:
+      - 0.0
+      - 0.0
+      - 0.0
+    bottom_SE:
+      geo:
+      - 36.145722686
+      - 26.179017444
+      - 24.0
+      local:
+      - 100.0
+      - 0.0
+      - 0.0
+    bottom_NE:
+      geo:
+      - 37.045044292
+      - 26.179017444
+      - 24.0
+      local:
+      - 100.0
+      - 100.0
+      - 0.0
+    bottom_NW:
+      geo:
+      - 37.045044292
+      - 25.07843235
+      - 24.0
+      local:
+      - 0.0
+      - 100.0
+      - 0.0
+fourier_phase_min_snr: 3.0
+fourier_phase_snr_kind: amplitude
+fourier_phase_absolute_amplitude_floor: 0.0
+fourier_phase_relative_amplitude_floor: 1.0e-12
+fourier_phase_minimum_noise_psd: 0.0
+fourier_phase_fnn_require_snr: false
+fourier_phase_write_unit_phasors: true
+eikonal_inversion:
+  seed: 42
+  device: cpu
+  reference_velocity_model: velocity_model_valianatos
+  bounds:
+    minimum_factor: 0.8
+    maximum_factor: 1.2
+  arrival_weighting: events
+  distance_weighted_spatial: false
+  max_pick_spread_seconds: 3600.0
+  pilot_fraction: 0.1
+  solver:
+    refinement: 1
+    workers: 1
+    memory_budget_mb: 1024
+    source_mode: auto
+    reciprocity_absolute_tolerance_s: 1.0e-06
+    reciprocity_relative_tolerance: 1.0e-06
+  verification:
+    gradient_relative_tolerance: 0.0001
+    gradient_absolute_tolerance: 1.0e-08
+    homogeneous_relative_tolerance: 0.1
+    synthetic_iterations: 35
+    synthetic_noise_s: 0.001
+    minimum_synthetic_loss_reduction: 0.5
+    minimum_synthetic_model_improvement: 0.0
+    synthetic_lambda1: 1.0e-05
+    synthetic_lambda2: 0.0001
+  optimizer:
+    method: L-BFGS-B
+    ftol: 1.0e-10
+    gtol: 1.0e-07
+    max_line_search: 30
+    validation_every: 5
+  pilot:
+    max_iterations: 40
+  optuna:
+    trials: 20
+    max_iterations: 100
+    lambda1_min: 1.0e-08
+    lambda1_max: 100.0
+    lambda2_min: 1.0e-08
+    lambda2_max: 100.0
+  training:
+    max_iterations: 200
+  diagnostics:
+    sensitivity_probes: 8
+    bound_sigmoid_threshold: 0.01

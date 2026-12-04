@@ -1,0 +1,718 @@
+{
+  "input_events": 4578,
+  "accepted_events": 4480,
+  "counts": {
+    "station_outside_grid_or_invalid": 43,
+    "fewer_than_two_reliable_in_domain_stations": 98
+  },
+  "exclusions": [
+    {
+      "event": "20100201T202219_quakeml_eu.emsc_event_20100201_0000044",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20100201T202219_quakeml_eu.emsc_event_20100201_0000044",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100507T041515_quakeml_eu.emsc_event_20100507_0000004",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100508T195607_quakeml_eu.emsc_event_20100508_0000053",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100509T115913_quakeml_eu.emsc_event_20100509_0000030",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100522T081249_quakeml_eu.emsc_event_20100522_0000242",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100610T095218_quakeml_eu.emsc_event_20100610_0000026",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100611T135745_quakeml_eu.emsc_event_20100611_0000492",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100612T071019_quakeml_eu.emsc_event_20100612_0000394",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100707T111542_quakeml_eu.emsc_event_20100707_0000309",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100719T144840_quakeml_eu.emsc_event_20100719_0000317",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100729T110629_quakeml_eu.emsc_event_20100729_0000248",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100803T091127_quakeml_eu.emsc_event_20100803_0000346",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100810T081007_quakeml_eu.emsc_event_20100810_0000413",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100818T100319_quakeml_eu.emsc_event_20100818_0000412",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100822T134726_quakeml_eu.emsc_event_20100822_0000034",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100827T132239_quakeml_eu.emsc_event_20100827_0000249",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100901T210057_quakeml_eu.emsc_event_20100901_0000328",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100903T104845_quakeml_eu.emsc_event_20100903_0000024",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100904T091154_quakeml_eu.emsc_event_20100904_0000048",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100916T050604_quakeml_eu.emsc_event_20100916_0000462",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20100929T025957_quakeml_eu.emsc_event_20100929_0000212",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20101009T174647_quakeml_eu.emsc_event_20101009_0000360",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20101019T200712_quakeml_eu.emsc_event_20101019_0000407",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20101022T055453_quakeml_eu.emsc_event_20101022_0000592",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20101026T230208_quakeml_eu.emsc_event_20101026_0000478",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20101118T061304_quakeml_eu.emsc_event_20101118_0000024",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20101126T160313_quakeml_eu.emsc_event_20101126_0000380",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20101201T085901_quakeml_eu.emsc_event_20101201_0000021",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20101217T024558_quakeml_eu.emsc_event_20101217_0000350",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20101224T232926_quakeml_eu.emsc_event_20101224_0000064",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110110T024722_quakeml_eu.emsc_event_20110110_0000007",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110110T025941_quakeml_eu.emsc_event_20110110_0000008",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110112T000428_quakeml_eu.emsc_event_20110112_0000219",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110113T230010_quakeml_eu.emsc_event_20110113_0000547",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110226T210809_quakeml_eu.emsc_event_20110226_0000040",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110303T012001_quakeml_eu.emsc_event_20110303_0000001",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110306T075133_quakeml_eu.emsc_event_20110306_0000372",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110306T095124_quakeml_eu.emsc_event_20110306_0000044",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110309T222504_quakeml_eu.emsc_event_20110309_0000162",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110322T020145_quakeml_eu.emsc_event_20110322_0000255",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110325T085215_quakeml_eu.emsc_event_20110325_0000016",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110408T235106_quakeml_eu.emsc_event_20110408_0000043",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110412T185227_quakeml_eu.emsc_event_20110412_0000061",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110412T232344_quakeml_eu.emsc_event_20110412_0000260",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110417T235946_quakeml_eu.emsc_event_20110418_0000001",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110419T183603_quakeml_eu.emsc_event_20110419_0000292",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110419T183720_quakeml_eu.emsc_event_20110419_0000043",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110419T232712_quakeml_eu.emsc_event_20110419_0000309",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110515T162836_quakeml_eu.emsc_event_20110515_0000351",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110518T230607_quakeml_eu.emsc_event_20110518_0000489",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110524T214656_quakeml_eu.emsc_event_20110524_0000655",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110524T214754_quakeml_eu.emsc_event_20110524_0000105",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110526T142803_quakeml_eu.emsc_event_20110526_0000621",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110527T013813_quakeml_eu.emsc_event_20110527_0000006",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110607T132244_quakeml_eu.emsc_event_20110607_0000030",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110709T232607_quakeml_eu.emsc_event_20110709_0000052",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110710T201837_quakeml_eu.emsc_event_20110710_0000054",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110729T184835_quakeml_eu.emsc_event_20110729_0000398",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110803T153618_quakeml_eu.emsc_event_20110803_0000059",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110805T131810_quakeml_eu.emsc_event_20110805_0000278",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110810T204703_quakeml_eu.emsc_event_20110810_0000553",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110810T204756_quakeml_eu.emsc_event_20110810_0000172",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110813T131129_quakeml_eu.emsc_event_20110813_0000347",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110813T131821_quakeml_eu.emsc_event_20110813_0000337",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110911T233335_quakeml_eu.emsc_event_20110911_0000086",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20110924T160607_quakeml_eu.emsc_event_20110924_0000364",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20111015T123905_quakeml_eu.emsc_event_20111015_0000064",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20111112T160800_quakeml_eu.emsc_event_20111112_0000063",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20111114T230120_quakeml_eu.emsc_event_20111114_0000106",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20111212T225036_quakeml_eu.emsc_event_20111212_0000475",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20111215T232226_quakeml_eu.emsc_event_20111215_0000301",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20111215T232345_quakeml_eu.emsc_event_20111215_0000466",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20111216T091030_quakeml_eu.emsc_event_20111216_0000299",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20111222T141025_quakeml_eu.emsc_event_20111222_0000045",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20111223T081851_quakeml_eu.emsc_event_20111223_0000066",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20120108T011622_quakeml_eu.emsc_event_20120108_0000004",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20120108T131124_quakeml_eu.emsc_event_20120108_0000050",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20120123T183542_quakeml_eu.emsc_event_20120123_0000076",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20121204T163234_quakeml_eu.emsc_event_20121204_0000066",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20130407T020214_quakeml_eu.emsc_event_20130407_0000057",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20130611T175523_quakeml_eu.emsc_event_20130611_0000080",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20130611T175523_quakeml_eu.emsc_event_20130611_0000080",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20130617T002018_quakeml_eu.emsc_event_20130617_0000015",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20140117T222643_quakeml_eu.emsc_event_20140117_0000094",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20140123T052131_quakeml_eu.emsc_event_20140123_0000026",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20140912T192003_quakeml_eu.emsc_event_20140912_0000075",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20141021T135649_quakeml_eu.emsc_event_20141021_0000038",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20141223T055515_quakeml_eu.emsc_event_20141223_0000044",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20150308T214219_quakeml_eu.emsc_event_20150308_0000092",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20150325T221539_quakeml_eu.emsc_event_20150325_0000081",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20150418T070706_quakeml_eu.emsc_event_20150418_0000026",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20150801T182627_quakeml_eu.emsc_event_20150801_0000066",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20160131T181845_quakeml_eu.emsc_event_20160131_0000089",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20160414T212123_quakeml_eu.emsc_event_20160414_0000134",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20161205T155804_quakeml_eu.emsc_event_20161205_0000076",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20180202T204043_quakeml_eu.emsc_event_20180202_0000099",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20190101T200759_quakeml_eu.emsc_event_20190101_0000136",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20191026T164252_quakeml_eu.emsc_event_20191026_0000154",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20200424T142151_quakeml_eu.emsc_event_20200424_0000109",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20200424T142151_quakeml_eu.emsc_event_20200424_0000109",
+      "station": "HL.NPS",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20200426T001201_quakeml_eu.emsc_event_20200426_0000001",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20230207T071546_quakeml_eu.emsc_event_20230207_0000143",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20241123T152159_quakeml_eu.emsc_event_20241123_0000140",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20241215T134641_quakeml_eu.emsc_event_20241215_0000151",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20241215T134641_quakeml_eu.emsc_event_20241215_0000151",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20250202T063229_quakeml_eu.emsc_event_20250202_0000144",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250202T063229_quakeml_eu.emsc_event_20250202_0000144",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20250203T235737_quakeml_eu.emsc_event_20250203_0000465",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T000040_quakeml_eu.emsc_event_20250204_0000008",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T001338_quakeml_eu.emsc_event_20250204_0000002",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T001540_quakeml_eu.emsc_event_20250204_0000509",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T003238_quakeml_eu.emsc_event_20250204_0000006",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T003741_quakeml_eu.emsc_event_20250204_0000009",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T004542_quakeml_eu.emsc_event_20250204_0000531",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20250204T011110_quakeml_eu.emsc_event_20250204_0000016",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T012710_quakeml_eu.emsc_event_20250204_0000021",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T013231_quakeml_eu.emsc_event_20250204_0000024",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T013609_quakeml_eu.emsc_event_20250204_0000026",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T013725_quakeml_eu.emsc_event_20250204_0000027",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T014541_quakeml_eu.emsc_event_20250204_0000124",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T021057_quakeml_eu.emsc_event_20250204_0000036",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T024316_quakeml_eu.emsc_event_20250204_0000047",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T024817_quakeml_eu.emsc_event_20250204_0000050",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T025019_quakeml_eu.emsc_event_20250204_0000051",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T025019_quakeml_eu.emsc_event_20250204_0000051",
+      "station": "HL.MHLO",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T025231_quakeml_eu.emsc_event_20250204_0000052",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T025926_quakeml_eu.emsc_event_20250204_0000058",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T030123_quakeml_eu.emsc_event_20250204_0000532",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T030353_quakeml_eu.emsc_event_20250204_0000056",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T032534_quakeml_eu.emsc_event_20250204_0000060",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T032729_quakeml_eu.emsc_event_20250204_0000061",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T032952_quakeml_eu.emsc_event_20250204_0000062",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T033746_quakeml_eu.emsc_event_20250204_0000067",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T034800_quakeml_eu.emsc_event_20250204_0000071",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T041431_quakeml_eu.emsc_event_20250204_0000079",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T042023_quakeml_eu.emsc_event_20250204_0000081",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250204T042155_quakeml_eu.emsc_event_20250204_0000121",
+      "station": "HL.APE",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250207T110026_quakeml_eu.emsc_event_20250207_0000195",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    },
+    {
+      "event": "20250210T204400_quakeml_eu.emsc_event_20250210_0000378",
+      "station": "HL.ASTA",
+      "reason": "station_outside_grid_or_invalid"
+    },
+    {
+      "event": "20250210T204400_quakeml_eu.emsc_event_20250210_0000378",
+      "station": null,
+      "reason": "fewer_than_two_reliable_in_domain_stations"
+    }
+  ],
+  "time_reference": "absolute UTC P picks; differences only",
+  "pair_dependence": "Pairs of the same event are correlated; default weighting is equal per event.",
+  "physical_depth_source": "YAML local-Z to geographic-depth transform, not document nesting depth"
+}

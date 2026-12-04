@@ -1,0 +1,47 @@
+seed: 42
+device: cpu
+reference_velocity_model: velocity_model_valianatos
+bounds:
+  minimum_factor: 0.8
+  maximum_factor: 1.2
+arrival_weighting: events
+distance_weighted_spatial: false
+max_pick_spread_seconds: 3600.0
+pilot_fraction: 0.1
+solver:
+  refinement: 1
+  workers: 1
+  memory_budget_mb: 1024
+  source_mode: auto
+  reciprocity_absolute_tolerance_s: 1.0e-06
+  reciprocity_relative_tolerance: 1.0e-06
+verification:
+  gradient_relative_tolerance: 0.0001
+  gradient_absolute_tolerance: 1.0e-08
+  homogeneous_relative_tolerance: 0.1
+  synthetic_iterations: 35
+  synthetic_noise_s: 0.001
+  minimum_synthetic_loss_reduction: 0.5
+  minimum_synthetic_model_improvement: 0.0
+  synthetic_lambda1: 1.0e-05
+  synthetic_lambda2: 0.0001
+optimizer:
+  method: L-BFGS-B
+  ftol: 1.0e-10
+  gtol: 1.0e-07
+  max_line_search: 30
+  validation_every: 5
+pilot:
+  max_iterations: 40
+optuna:
+  trials: 20
+  max_iterations: 100
+  lambda1_min: 1.0e-08
+  lambda1_max: 100.0
+  lambda2_min: 1.0e-08
+  lambda2_max: 100.0
+training:
+  max_iterations: 200
+diagnostics:
+  sensitivity_probes: 8
+  bound_sigmoid_threshold: 0.01

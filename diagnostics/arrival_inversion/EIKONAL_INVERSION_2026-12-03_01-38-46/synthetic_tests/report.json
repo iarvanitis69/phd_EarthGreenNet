@@ -1,0 +1,94 @@
+{
+  "homogeneous": {
+    "passed": true,
+    "convergence": [
+      {
+        "shape": [
+          4,
+          5,
+          3
+        ],
+        "exact_s": 0.20491949638821585,
+        "predicted_s": 0.24792459833277497,
+        "relative_error": 0.20986339856646347
+      },
+      {
+        "shape": [
+          8,
+          10,
+          6
+        ],
+        "exact_s": 0.20491949638821585,
+        "predicted_s": 0.23067705840941777,
+        "relative_error": 0.12569600489552604
+      },
+      {
+        "shape": [
+          16,
+          20,
+          12
+        ],
+        "exact_s": 0.20491949638821585,
+        "predicted_s": 0.2214082199414566,
+        "relative_error": 0.08046439623296354
+      }
+    ],
+    "source_time_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "discretization": "first-order Godunov FMM; off-grid source quadrature; trilinear receiver interpolation"
+  },
+  "clean": {
+    "passed": true,
+    "noise_s": 0.0,
+    "initial_arrival": 2.138875922238202e-05,
+    "final_arrival": 3.7473996913491284e-07,
+    "loss_reduction_fraction": 0.9824795835401817,
+    "initial_model_rmse_s_km": 0.006722094740486846,
+    "final_model_rmse_s_km": 0.002733241389222141,
+    "model_improvement_fraction": 0.5933943964282499,
+    "model_correlation": 0.9162656013194388,
+    "generation_shape": [
+      8,
+      8,
+      6
+    ],
+    "inversion_shape": [
+      4,
+      4,
+      3
+    ],
+    "inverse_crime": false,
+    "iterations": 19,
+    "termination": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "elapsed_s": 13.353380173000915
+  },
+  "noisy": {
+    "passed": true,
+    "noise_s": 0.001,
+    "initial_arrival": 2.341791947375873e-05,
+    "final_arrival": 1.206557546716309e-06,
+    "loss_reduction_fraction": 0.9484771673218736,
+    "initial_model_rmse_s_km": 0.006722094740486846,
+    "final_model_rmse_s_km": 0.0033282043850073407,
+    "model_improvement_fraction": 0.5048858259968088,
+    "model_correlation": 0.880675208440975,
+    "generation_shape": [
+      8,
+      8,
+      6
+    ],
+    "inversion_shape": [
+      4,
+      4,
+      3
+    ],
+    "inverse_crime": false,
+    "iterations": 18,
+    "termination": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "elapsed_s": 11.813813950000622
+  },
+  "passed": true
+}

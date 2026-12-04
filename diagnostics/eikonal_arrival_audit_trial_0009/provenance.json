@@ -1,0 +1,68 @@
+{
+  "run": "/media/iarv/Samsung/Events/2026_11_25_17_54_43/output/EIKONAL_INVERSION_2026-12-03_13-42-56",
+  "trial": 9,
+  "selected_at": "2026-12-03T19:17:36.766696",
+  "model_file": "/media/iarv/Samsung/Events/2026_11_25_17_54_43/output/EIKONAL_INVERSION_2026-12-03_13-42-56/optuna/trial_0009/result.hd5",
+  "model_size_bytes": 32414094,
+  "model_mtime_ns": 1796311988832529400,
+  "stages": [
+    {
+      "trial": 0,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 1,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 2,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 3,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 4,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 5,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 6,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 7,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 8,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 9,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 10,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 11,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 12,
+      "state": "COMPLETE"
+    },
+    {
+      "trial": 13,
+      "state": "RUNNING"
+    }
+  ],
+  "new_forward_solves": false,
+  "test_evaluated": false
+}

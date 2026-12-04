@@ -1,0 +1,10 @@
+{
+  "current_code_signature": "2811a627a05ac8c24ee48777d639b142020d684c54b10848085ae5b457f922db",
+  "legacy_code_signatures": [
+    "f1258f73bd630ef805a7e4bcdd33b71c0c654c4355a13b8e50c12e3406f215bf",
+    "8d8ad01124e702a3af3305cd023446fe516f06c4af08dca6e9c73ece6b6590e5",
+    "c2fccb299261158cebcd674b576773ba2d1899a3f85f9a8b93f3e57ceca0dcf2",
+    "1eb0aaae6dfe73daaaecb7c08134447fcd9cedbd1a8d964860436445fe831942"
+  ],
+  "reason": "Layout, input selection/logging and validated CUDA source batching/tape reuse; same float64 Godunov equations, source/interpolation derivatives, losses and convergence criteria. Serial/batch comparisons and finite-difference tests pass. Existing input/configuration fingerprints remain mandatory."
+}

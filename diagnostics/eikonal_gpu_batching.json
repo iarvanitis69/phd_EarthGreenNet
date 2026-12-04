@@ -1,0 +1,177 @@
+{
+  "baseline": {
+    "backend": "sequential_cuda",
+    "events": 64,
+    "shape": [
+      20,
+      20,
+      5
+    ],
+    "elapsed_s": 9.016540953001822,
+    "arrival": 1.9758026048786415,
+    "gradient_norm": 0.04050262434896933,
+    "peak_gpu_mb": 8.958984375,
+    "gpu": "NVIDIA GeForce RTX 4060 Ti"
+  },
+  "batched": [
+    {
+      "batch_size": 1,
+      "effective_batch_size": 1,
+      "elapsed_s": 3.7513987955026096,
+      "repeats_s": [
+        3.835339928002213,
+        3.667457663003006
+      ],
+      "speedup_vs_sequential": 2.4035143807721444,
+      "max_gradient_error": 1.734723475976807e-17,
+      "max_predicted_delta_error_s": 1.7763568394002505e-15,
+      "arrival": 1.9758026048786417,
+      "peak_gpu_mb": 1.0087890625
+    },
+    {
+      "batch_size": 8,
+      "effective_batch_size": 8,
+      "elapsed_s": 0.5344356174973655,
+      "repeats_s": [
+        0.5332552930049133,
+        0.5356159419898177
+      ],
+      "speedup_vs_sequential": 16.871145293841256,
+      "max_gradient_error": 1.3010426069826053e-17,
+      "max_predicted_delta_error_s": 1.7763568394002505e-15,
+      "arrival": 1.9758026048786417,
+      "peak_gpu_mb": 6.50048828125
+    },
+    {
+      "batch_size": 16,
+      "effective_batch_size": 16,
+      "elapsed_s": 0.3156943029971444,
+      "repeats_s": [
+        0.32750288100214675,
+        0.30388572499214206
+      ],
+      "speedup_vs_sequential": 28.560987218966005,
+      "max_gradient_error": 1.3010426069826053e-17,
+      "max_predicted_delta_error_s": 1.7763568394002505e-15,
+      "arrival": 1.9758026048786417,
+      "peak_gpu_mb": 12.9208984375
+    },
+    {
+      "batch_size": 32,
+      "effective_batch_size": 32,
+      "elapsed_s": 0.24633161100064171,
+      "repeats_s": [
+        0.24605199399229605,
+        0.24661122800898738
+      ],
+      "speedup_vs_sequential": 36.60326385385566,
+      "max_gradient_error": 1.3010426069826053e-17,
+      "max_predicted_delta_error_s": 1.7763568394002505e-15,
+      "arrival": 1.9758026048786417,
+      "peak_gpu_mb": 26.38037109375
+    },
+    {
+      "batch_size": 64,
+      "effective_batch_size": 64,
+      "elapsed_s": 0.2569747634915984,
+      "repeats_s": [
+        0.25920281099388376,
+        0.2547467159893131
+      ],
+      "speedup_vs_sequential": 35.08726238518986,
+      "max_gradient_error": 1.3010426069826053e-17,
+      "max_predicted_delta_error_s": 1.7763568394002505e-15,
+      "arrival": 1.9758026048786417,
+      "peak_gpu_mb": 45.12548828125
+    }
+  ],
+  "protocol": "64 real training events; frozen identical a; same losses, float64 and convergence tolerance; no optimizer, validation or test; timings after warm-up",
+  "inputs": {
+    "preprocessing": "/media/iarv/Samsung/Events/2026_11_25_17_54_43",
+    "split": "training",
+    "event_ids": [
+      "20110211T013752_quakeml_eu.emsc_event_20110211_0000004",
+      "20110211T024031_quakeml_eu.emsc_event_20110211_0000469",
+      "20110211T024835_quakeml_eu.emsc_event_20110211_0000007",
+      "20110214T104456_quakeml_eu.emsc_event_20110214_0000025",
+      "20110218T073019_quakeml_eu.emsc_event_20110218_0000183",
+      "20110314T085434_quakeml_eu.emsc_event_20110314_0000406",
+      "20110314T150824_quakeml_eu.emsc_event_20110314_0000358",
+      "20110315T074158_quakeml_eu.emsc_event_20110315_0000417",
+      "20110319T222758_quakeml_eu.emsc_event_20110319_0000067",
+      "20110319T222932_quakeml_eu.emsc_event_20110319_0000302",
+      "20110414T142417_quakeml_eu.emsc_event_20110414_0000185",
+      "20110421T105808_quakeml_eu.emsc_event_20110421_0000027",
+      "20110506T052406_quakeml_eu.emsc_event_20110506_0000267",
+      "20110508T030917_quakeml_eu.emsc_event_20110508_0000343",
+      "20110508T040553_quakeml_eu.emsc_event_20110508_0000008",
+      "20110510T023253_quakeml_eu.emsc_event_20110510_0000376",
+      "20110513T115112_quakeml_eu.emsc_event_20110513_0000027",
+      "20110519T131543_quakeml_eu.emsc_event_20110519_0000030",
+      "20110522T040150_quakeml_eu.emsc_event_20110522_0000551",
+      "20110527T022223_quakeml_eu.emsc_event_20110527_0000608",
+      "20110527T091827_quakeml_eu.emsc_event_20110527_0000031",
+      "20110529T130321_quakeml_eu.emsc_event_20110529_0000541",
+      "20110530T033959_quakeml_eu.emsc_event_20110530_0000014",
+      "20110603T012613_quakeml_eu.emsc_event_20110603_0000011",
+      "20110608T112613_quakeml_eu.emsc_event_20110608_0000029",
+      "20110611T130313_quakeml_eu.emsc_event_20110611_0000255",
+      "20110612T083245_quakeml_eu.emsc_event_20110612_0000447",
+      "20110612T155051_quakeml_eu.emsc_event_20110612_0000057",
+      "20110616T175304_quakeml_eu.emsc_event_20110616_0000057",
+      "20110617T181213_quakeml_eu.emsc_event_20110617_0000043",
+      "20110620T155843_quakeml_eu.emsc_event_20110620_0000266",
+      "20110628T183749_quakeml_eu.emsc_event_20110628_0000279",
+      "20110709T021636_quakeml_eu.emsc_event_20110709_0000004",
+      "20110731T233229_quakeml_eu.emsc_event_20110731_0000407",
+      "20110908T101415_quakeml_eu.emsc_event_20110908_0000018",
+      "20111003T145116_quakeml_eu.emsc_event_20111003_0000059",
+      "20111004T123728_quakeml_eu.emsc_event_20111004_0000445",
+      "20111006T165735_quakeml_eu.emsc_event_20111006_0000053",
+      "20111007T075245_quakeml_eu.emsc_event_20111007_0000338",
+      "20111008T190333_quakeml_eu.emsc_event_20111008_0000045",
+      "20111015T120214_quakeml_eu.emsc_event_20111015_0000039",
+      "20111015T120333_quakeml_eu.emsc_event_20111015_0000421",
+      "20111015T124830_quakeml_eu.emsc_event_20111015_0000404",
+      "20111018T183542_quakeml_eu.emsc_event_20111018_0000043",
+      "20111019T182844_quakeml_eu.emsc_event_20111019_0000054",
+      "20111025T060651_quakeml_eu.emsc_event_20111025_0000072",
+      "20111030T022814_quakeml_eu.emsc_event_20111030_0000908",
+      "20111106T115924_quakeml_eu.emsc_event_20111106_0000550",
+      "20111110T031403_quakeml_eu.emsc_event_20111110_0000780",
+      "20111112T205434_quakeml_eu.emsc_event_20111112_0000398",
+      "20111114T234218_quakeml_eu.emsc_event_20111114_0000100",
+      "20111121T184115_quakeml_eu.emsc_event_20111121_0000046",
+      "20111122T225648_quakeml_eu.emsc_event_20111122_0000080",
+      "20111123T151014_quakeml_eu.emsc_event_20111123_0000294",
+      "20111124T162221_quakeml_eu.emsc_event_20111124_0000431",
+      "20111128T232341_quakeml_eu.emsc_event_20111128_0000078",
+      "20111129T153648_quakeml_eu.emsc_event_20111129_0000040",
+      "20111129T154118_quakeml_eu.emsc_event_20111129_0000045",
+      "20111207T094213_quakeml_eu.emsc_event_20111207_0000025",
+      "20111209T041630_quakeml_eu.emsc_event_20111209_0000340",
+      "20111212T190030_quakeml_eu.emsc_event_20111212_0000083",
+      "20111212T223716_quakeml_eu.emsc_event_20111212_0000668",
+      "20111212T223731_quakeml_eu.emsc_event_20111212_0000085",
+      "20111212T231258_quakeml_eu.emsc_event_20111212_0000448"
+    ]
+  },
+  "model_parameters": {
+    "distribution": "numpy.random.default_rng(42).normal(0,0.15,grid.shape)",
+    "lambda1": 0.013,
+    "lambda2": 0.021,
+    "optimizer_used": false
+  },
+  "trained_checkpoint_validation": {
+    "checkpoint": "/media/iarv/Samsung/Events/2026_11_25_17_54_43/output/EIKONAL_INVERSION_2026-12-03_13-19-47/pilot/checkpoint.npz",
+    "iteration": 18,
+    "max_abs_a": 62.357084155922905,
+    "events": 64,
+    "old_arrival": 1.9105398341988522,
+    "new_arrival": 1.9105398341988518,
+    "max_gradient_error": 6.776263578034403e-21,
+    "max_predicted_delta_error_s": 1.7763568394002505e-15,
+    "optimizer_used": false,
+    "passed": true
+  }
+}

@@ -1,0 +1,406 @@
+{
+  "protocol_matched": true,
+  "runs": {
+    "lsqr": {
+      "selected_epoch": 1,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training": {
+            "data": 0.45543367609702795,
+            "RMSE_s": 0.67485826370952,
+            "MAE_s": 0.5491453607517496,
+            "spatial": 0.13585888471583984,
+            "prior": 0.0011452237957503741,
+            "total": 0.4554351492082547,
+            "events": 2,
+            "station_observations": 8,
+            "event_details": [
+              {
+                "event": "20111110T031403_quakeml_eu.emsc_event_20111110_0000780",
+                "stations": [
+                  "HL.SANT",
+                  "HT.CMBO",
+                  "HT.THT1",
+                  "HT.THT2"
+                ],
+                "source": [
+                  30.34272331609918,
+                  28.119596376109364,
+                  21.64500781033444
+                ],
+                "t0_relative_s": -1.0925561297939863,
+                "origin_time_utc": "2011-11-10T03:14:03.487444+00:00",
+                "UTC_anchor": "2011-11-10T03:14:04.580000+00:00",
+                "residual_s": [
+                  -0.22054271318836738,
+                  0.7557945503420782,
+                  0.012227843552915285,
+                  -0.1723252295322335
+                ],
+                "predicted_relative_s": [
+                  0.3894572868116326,
+                  1.0957945503420783,
+                  0.012227843552915285,
+                  0.3437747704677665
+                ],
+                "observed_relative_s": [
+                  0.61,
+                  0.34,
+                  0.0,
+                  0.5161
+                ],
+                "source_shift_km": 1.1173369890407328,
+                "origin_shift_s": -0.3125561297939863
+              },
+              {
+                "event": "20111218T021432_quakeml_eu.emsc_event_20111218_0000342",
+                "stations": [
+                  "HL.SANT",
+                  "HL.SAP4",
+                  "HT.CMBO",
+                  "HT.THT1"
+                ],
+                "source": [
+                  31.215114785202463,
+                  31.390238065180142,
+                  17.476316691928677
+                ],
+                "t0_relative_s": -1.204134827246186,
+                "origin_time_utc": "2011-12-18T02:14:32.735864+00:00",
+                "UTC_anchor": "2011-12-18T02:14:33.939999+00:00",
+                "residual_s": [
+                  0.7547299965146606,
+                  -1.0669876018315887,
+                  0.32393322937343894,
+                  1.0866217216787137
+                ],
+                "predicted_relative_s": [
+                  1.7547309965146605,
+                  1.2730133981684113,
+                  0.8839342293734389,
+                  1.0866217216787137
+                ],
+                "observed_relative_s": [
+                  1.000001,
+                  2.340001,
+                  0.560001,
+                  0.0
+                ],
+                "source_shift_km": 0.6060282022272929,
+                "origin_shift_s": -0.16413582724618614
+              }
+            ]
+          },
+          "validation": {
+            "data": 0.5527734928519081,
+            "RMSE_s": 0.7434873858055079,
+            "MAE_s": 0.7196221301886436,
+            "spatial": 0.13585888471583984,
+            "prior": 0.0011452237957503741,
+            "total": 0.5527749659631349,
+            "events": 2,
+            "station_observations": 8,
+            "event_details": [
+              {
+                "event": "20111114T033115_quakeml_eu.emsc_event_20111114_0000024",
+                "stations": [
+                  "HL.SANT",
+                  "HT.CMBO",
+                  "HT.THT1",
+                  "HT.THT2"
+                ],
+                "source": [
+                  28.80239,
+                  30.84295,
+                  22.0
+                ],
+                "t0_relative_s": -0.324999,
+                "origin_time_utc": "2011-11-14T03:31:15.400000+00:00",
+                "UTC_anchor": "2011-11-14T03:31:15.724999+00:00",
+                "residual_s": [
+                  0.5382125452994497,
+                  -0.6891756514013405,
+                  0.9866590462020763,
+                  0.8271817417888743
+                ],
+                "predicted_relative_s": [
+                  2.37321354529945,
+                  1.0658253485986595,
+                  1.4516590462020764,
+                  0.8271817417888743
+                ],
+                "observed_relative_s": [
+                  1.835001,
+                  1.755001,
+                  0.465,
+                  0.0
+                ],
+                "source_shift_km": 0.0,
+                "origin_shift_s": 0.0
+              },
+              {
+                "event": "20111218T070428_quakeml_eu.emsc_event_20111218_0000016",
+                "stations": [
+                  "HL.SANT",
+                  "HL.SAP4",
+                  "HT.CMBO",
+                  "HT.THT1"
+                ],
+                "source": [
+                  29.76316,
+                  26.79545,
+                  22.0
+                ],
+                "t0_relative_s": -0.53,
+                "origin_time_utc": "2011-12-18T07:04:28.200000+00:00",
+                "UTC_anchor": "2011-12-18T07:04:28.730000+00:00",
+                "residual_s": [
+                  0.3645755928443223,
+                  0.7816066269414881,
+                  0.8948594202017505,
+                  0.6747064168298471
+                ],
+                "predicted_relative_s": [
+                  1.2945755928443223,
+                  1.961606626941488,
+                  1.7848594202017505,
+                  0.6747064168298471
+                ],
+                "observed_relative_s": [
+                  0.93,
+                  1.18,
+                  0.89,
+                  0.0
+                ],
+                "source_shift_km": 0.0,
+                "origin_shift_s": 0.0
+              }
+            ]
+          },
+          "model_change_percent": {
+            "min": -16.666666574347012,
+            "max": 24.999999914118586
+          },
+          "process_peak_RSS_mb": 163.87109375,
+          "solves_this_invocation": 309,
+          "adjoints_this_invocation": 1268,
+          "wall_s_this_invocation": 76.83773194000241
+        }
+      ],
+      "completed_trials": 6,
+      "completed_trial_solves": 303,
+      "completed_optimizer_wall_s": 73.27877186502155,
+      "cumulative_wall_s": 76.84958303799795,
+      "test_evaluated": false,
+      "sensitivity": {
+        "probes": 2,
+        "significant_voxels": 20,
+        "regularization_excluded": true,
+        "estimator": "Hutchinson diagonal J_data.T J_data; may be noisy with few probes"
+      },
+      "resume_policy": "Completed trials and selected-event checkpoints retained. Interrupted inner optimizations restart from the same frozen event base; SciPy inverse-Hessian history is not serialized."
+    },
+    "lbfgsb": {
+      "selected_epoch": 1,
+      "epochs": [
+        {
+          "epoch": 1,
+          "training": {
+            "data": 0.3049141593267988,
+            "RMSE_s": 0.5521903288964763,
+            "MAE_s": 0.4790144378722595,
+            "spatial": 0.004665140050523272,
+            "prior": 0.001952850256500088,
+            "total": 0.30491440126322494,
+            "events": 2,
+            "station_observations": 8,
+            "event_details": [
+              {
+                "event": "20111110T031403_quakeml_eu.emsc_event_20111110_0000780",
+                "stations": [
+                  "HL.SANT",
+                  "HT.CMBO",
+                  "HT.THT1",
+                  "HT.THT2"
+                ],
+                "source": [
+                  30.34272331609918,
+                  28.119596376109364,
+                  21.64500781033444
+                ],
+                "t0_relative_s": -1.0925561297939863,
+                "origin_time_utc": "2011-11-10T03:14:03.487444+00:00",
+                "UTC_anchor": "2011-11-10T03:14:04.580000+00:00",
+                "residual_s": [
+                  -0.4591907095351183,
+                  0.5587294443901263,
+                  -0.1569341158901053,
+                  -0.40912555223945013
+                ],
+                "predicted_relative_s": [
+                  0.15080929046488167,
+                  0.8987294443901264,
+                  -0.1569341158901053,
+                  0.10697444776054987
+                ],
+                "observed_relative_s": [
+                  0.61,
+                  0.34,
+                  0.0,
+                  0.5161
+                ],
+                "source_shift_km": 1.1173369890407328,
+                "origin_shift_s": -0.3125561297939863
+              },
+              {
+                "event": "20111218T021432_quakeml_eu.emsc_event_20111218_0000342",
+                "stations": [
+                  "HL.SANT",
+                  "HL.SAP4",
+                  "HT.CMBO",
+                  "HT.THT1"
+                ],
+                "source": [
+                  31.215114785202463,
+                  31.390238065180142,
+                  17.476316691928677
+                ],
+                "t0_relative_s": -1.204134827246186,
+                "origin_time_utc": "2011-12-18T02:14:32.735864+00:00",
+                "UTC_anchor": "2011-12-18T02:14:33.939999+00:00",
+                "residual_s": [
+                  0.2787617779836393,
+                  -1.014837090730596,
+                  0.19346052379780643,
+                  0.7610762884112343
+                ],
+                "predicted_relative_s": [
+                  1.2787627779836392,
+                  1.325163909269404,
+                  0.7534615237978064,
+                  0.7610762884112343
+                ],
+                "observed_relative_s": [
+                  1.000001,
+                  2.340001,
+                  0.560001,
+                  0.0
+                ],
+                "source_shift_km": 0.6060282022272929,
+                "origin_shift_s": -0.16413582724618614
+              }
+            ]
+          },
+          "validation": {
+            "data": 0.3641939850102656,
+            "RMSE_s": 0.6034848672587123,
+            "MAE_s": 0.537257667986357,
+            "spatial": 0.004665140050523272,
+            "prior": 0.001952850256500088,
+            "total": 0.3641942269466918,
+            "events": 2,
+            "station_observations": 8,
+            "event_details": [
+              {
+                "event": "20111114T033115_quakeml_eu.emsc_event_20111114_0000024",
+                "stations": [
+                  "HL.SANT",
+                  "HT.CMBO",
+                  "HT.THT1",
+                  "HT.THT2"
+                ],
+                "source": [
+                  28.80239,
+                  30.84295,
+                  22.0
+                ],
+                "t0_relative_s": -0.324999,
+                "origin_time_utc": "2011-11-14T03:31:15.400000+00:00",
+                "UTC_anchor": "2011-11-14T03:31:15.724999+00:00",
+                "residual_s": [
+                  0.0821743610960195,
+                  -0.774605875761506,
+                  0.7248838213117323,
+                  0.6439198313278516
+                ],
+                "predicted_relative_s": [
+                  1.9171753610960196,
+                  0.9803951242384941,
+                  1.1898838213117324,
+                  0.6439198313278516
+                ],
+                "observed_relative_s": [
+                  1.835001,
+                  1.755001,
+                  0.465,
+                  0.0
+                ],
+                "source_shift_km": 0.0,
+                "origin_shift_s": 0.0
+              },
+              {
+                "event": "20111218T070428_quakeml_eu.emsc_event_20111218_0000016",
+                "stations": [
+                  "HL.SANT",
+                  "HL.SAP4",
+                  "HT.CMBO",
+                  "HT.THT1"
+                ],
+                "source": [
+                  29.76316,
+                  26.79545,
+                  22.0
+                ],
+                "t0_relative_s": -0.53,
+                "origin_time_utc": "2011-12-18T07:04:28.200000+00:00",
+                "UTC_anchor": "2011-12-18T07:04:28.730000+00:00",
+                "residual_s": [
+                  0.08936093923898858,
+                  0.8005854612880801,
+                  0.6876589477474883,
+                  0.4948721061191903
+                ],
+                "predicted_relative_s": [
+                  1.0193609392389886,
+                  1.98058546128808,
+                  1.5776589477474883,
+                  0.4948721061191903
+                ],
+                "observed_relative_s": [
+                  0.93,
+                  1.18,
+                  0.89,
+                  0.0
+                ],
+                "source_shift_km": 0.0,
+                "origin_shift_s": 0.0
+              }
+            ]
+          },
+          "model_change_percent": {
+            "min": -16.659549102248317,
+            "max": 23.63074704281669
+          },
+          "process_peak_RSS_mb": 165.25,
+          "solves_this_invocation": 59,
+          "adjoints_this_invocation": 90,
+          "wall_s_this_invocation": 12.357914349006023
+        }
+      ],
+      "completed_trials": 6,
+      "completed_trial_solves": 53,
+      "completed_optimizer_wall_s": 9.856125364996842,
+      "cumulative_wall_s": 12.366295492000063,
+      "test_evaluated": false,
+      "sensitivity": {
+        "probes": 2,
+        "significant_voxels": 55,
+        "regularization_excluded": true,
+        "estimator": "Hutchinson diagonal J_data.T J_data; may be noisy with few probes"
+      },
+      "resume_policy": "Completed trials and selected-event checkpoints retained. Interrupted inner optimizations restart from the same frozen event base; SciPy inverse-Hessian history is not serialized."
+    }
+  },
+  "caveat": "Adaptive TPE with equal seeds/budgets can propose different candidates after differing scores. Use fixed_candidates_json for identical proposals; time and solves are reported separately."
+}

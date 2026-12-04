@@ -60,6 +60,6 @@ frequency_dependent_slowness:
   enabled: false
   reference_frequency_hz: 4.0
   beta_min: 0.0
-  beta_max: 0.1
-  beta_step: 0.001
+  beta_max: 10.0
+  beta_step: 0.1
   sampler: grid

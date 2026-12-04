@@ -40,7 +40,7 @@ python -m earthgreen.gui --base-dir /path/to/Events
 όπως `2026_11_25_17:54:43` και `2026-12-01_10-30-00`. Εμφανίζονται μόνο
 κατάλογοι με έγκυρο `tensor_data.hd5` και συμβατό `config.yaml` γεωμετρίας.
 Μετά επιλέγεις «Δημιουργία νέου Training Run» ή υπάρχον `NN_*`, `FCN_*` ή `EIKONAL_*` run
-του συγκεκριμένου preprocessing. Τα κουμπιά **Create new**, **Open**, **Delete**
+του συγκεκριμένου preprocessing. Τα κουμπιά **Create**, **Open**, **Delete**
 δημιουργούν, ανοίγουν ή διαγράφουν το επιλεγμένο Training Run.
 Η επιλογή φακέλου δεν ξεκινά εκπαίδευση.
 
@@ -134,7 +134,7 @@ Checkpoints παλαιότερων εκδόσεων χωρίς τα απαραί
 ### Create / Open / Delete Training Run
 
 Διάλεξε πρώτα preprocessing και μετά το επιθυμητό radio button, πριν πατήσεις
-**Create new**. Το μοντέλο και οι ρυθμίσεις του πίνακα αποθηκεύονται στο νέο run
+**Create**. Το μοντέλο και οι ρυθμίσεις του πίνακα αποθηκεύονται στο νέο run
 και ο φάκελος δημιουργείται αμέσως μέσα στο `<preprocessing>/output/`:
 
 | Προεπιλεγμένη επιλογή | Όνομα φακέλου |
@@ -143,11 +143,12 @@ Checkpoints παλαιότερων εκδόσεων χωρίς τα απαραί
 | Frequency Continuation Training | `FCN_YYYY-MM-DD_HH-MM-SS` |
 | FNN with Eikonal Solver | `EIKONAL_YYYY-MM-DD_HH-MM-SS` |
 
-Το **Create new** λειτουργεί και όταν έχεις ήδη ανοίξει άλλο run: χρησιμοποιεί
+Το **Create** λειτουργεί και όταν έχεις ήδη ανοίξει άλλο run: χρησιμοποιεί
 την τρέχουσα επιλογή και τις ρυθμίσεις του editor για ένα ξεχωριστό run, χωρίς
 να χρειάζεται να αποθηκεύσεις τις αλλαγές πάνω στο προηγούμενο.
 Το **Open** φορτώνει το αποθηκευμένο configuration του επιλεγμένου run.
-Η επιλογή `+ Create new Training Run` μέσα στη λίστα παραμένει διαθέσιμη.
+Η λίστα περιέχει μόνο πραγματικούς φακέλους εκτελέσεων. Η δημιουργία γίνεται
+αποκλειστικά με το κουμπί Create.
 
 Το **Delete** ζητά επιβεβαίωση με την πλήρη διαδρομή και διαγράφει οριστικά
 μόνο τον επιλεγμένο φάκελο Training Run μαζί με configurations, checkpoints
@@ -222,7 +223,7 @@ cross στο `comparison.csv` και `comparison.json`. Το validation αξιο
 στην αρχιτεκτονική προκαθορισμένων ακτίνων (`architecture: fnn`).
 Η αρχιτεκτονική αποθηκεύεται στο configuration του run.
 
-Με προεπιλεγμένο το τρίτο radio button, το **Create new** δημιουργεί εξαρχής τον φάκελο:
+Με προεπιλεγμένο το τρίτο radio button, το **Create** δημιουργεί εξαρχής τον φάκελο:
 
 ```text
 <preprocessing>/output/EIKONAL_YYYY-MM-DD_HH-MM-SS/
@@ -336,6 +337,89 @@ Snell, residual της διακριτοποιημένης Eikonal, PyTorch gradc
 του cross-loss μέχρι το `a` με πεπερασμένες διαφορές. Ελέγχει επίσης ένα solve
 ανά event, επανυπολογισμό μετά από αλλαγή S, ray-free HDF5, πλήρη πενταβάθμια
 ροή, ξεχωριστούς φακέλους και ακριβή ισοδυναμία Stop/Resume σε συνέχεια συχνοτήτων.
+
+### Προαιρετική βραδύτητα S(f) — κοινό β
+
+Το κοινό checkbox **Enable frequency-dependent slowness (β)** εφαρμόζεται και
+στις τρεις επιλογές μοντέλου και είναι εξ ορισμού αποεπιλεγμένο. Όταν παραμένει
+κλειστό, κατασκευάζεται ακριβώς η προηγούμενη κλάση μοντέλου, χωρίς επιπλέον
+παραμέτρους ή στάδια. Όταν ενεργοποιείται:
+
+```yaml
+frequency_dependent_slowness:
+  enabled: true
+  reference_frequency_hz: 4.0
+  beta_min: 0.0
+  beta_max: 0.1
+  beta_step: 0.001
+  sampler: grid
+```
+
+Ισχύουν `a0_k - beta*ln(f/f0)` και η υπάρχουσα bounded sigmoid. Το `a0` είναι
+το φυσικό logit αναφοράς, με την ίδια αρχικοποίηση όπως πριν. Στην αρχική ray
+FNN το αποθηκευμένο `a` είναι offset από το `reference_logit`, οπότε
+`a0=a+reference_logit`. Στο Eikonal το `a` είναι ήδη το φυσικό logit. Δεν
+επιβάλλεται μηδενική αρχικοποίηση. Τα NPZ αποθηκεύουν τόσο το συμβατό `a` όσο
+και το φυσικό `a0`, το κοινό `beta` και τη συχνότητα αναφοράς.
+Η διαφορά δύο sigmoid υλοποιεί την ίδια μαθηματική εξίσωση διατηρώντας την
+ακριβή υπάρχουσα τιμή βραδύτητας στο β=0. Ακόμη και στο β=0 παραμένει η
+παράγωγος ως προς β, ώστε να μπορεί να ξεκινήσει η κοινή εκπαίδευση.
+
+Όπως επιλέχθηκε για αυτή τη λειτουργία, **Spatial και Prior υπολογίζονται στο
+S(f0=4 Hz)**, όχι ως μέσοι όροι συχνοτήτων. Το ίδιο ισχύει σε grid search,
+Pilot, Optuna και τελικό training. Έτσι η έννοια και οι παρονομαστές των δύο
+regularizers διατηρούνται. Στην αρχική σάρωση, όπου το a0 είναι σταθερό,
+οι δύο αυτοί όροι είναι ανεξάρτητοι του β.
+
+Το Pilot με ενεργό β απαιτεί δημοσιευμένο `pilot_training_set` στο HDF5 και
+έχει δύο διαδοχικά υποστάδια:
+
+1. **Beta grid:** Optuna GridSampler αξιολογεί ακριβώς τα 101 β από 0 έως 0,1
+   με βήμα 0,001, με παγωμένο το αρχικό a0. Δεν δημιουργείται optimizer και δεν
+   γίνεται backward ή optimizer step. Χρησιμοποιούνται μόνο τα pilot events
+   και οι κοινές αποδεκτές συχνότητές τους στο 0,5–30 Hz, με objective το
+   observation-weighted mean cross-loss. Καταγράφονται και οι τρεις losses.
+   Σε ισοπαλία επιλέγεται το μικρότερο β. Αποθηκεύονται στο
+   `pilot_training/beta_search/` τα `study.sqlite3`, `trials.csv`, `history.jsonl`,
+   `best.json` και `cross_vs_beta.png`. Το best.json περιλαμβάνει β_best, cross
+   στο β=0, ποσοστιαία μείωση και τα pilot event IDs. Η ακέραιη κατασκευή του
+   πλέγματος αποφεύγει την απώλεια του τελικού σημείου από floating point.
+2. **Κανονικό Pilot:** νέο μοντέλο από την αρχική διαδικασία a0 και β_best.
+   Ο Adam εκπαιδεύει από κοινού a0 και β. Μετά από κάθε step το β προβάλλεται
+   στο `[0,+infinity)`, επιτρέποντας ακριβώς β=0 με ενεργή παράγωγο. Το 0,1
+   περιορίζει μόνο την αρχική σάρωση, όχι τη μετέπειτα εκπαίδευση. Τα epochs,
+   το πρόγραμμα συχνοτήτων και οι αρχικοί συντελεστές λ του Pilot παραμένουν
+   όπως πριν. Τα `history.jsonl` και `loss_curves.png` περιλαμβάνουν και β.
+
+Και τα δύο υποστάδια του ενεργού Pilot διαβάζουν αποκλειστικά pilot phases:
+δεν χρησιμοποιούν ούτε για αξιολόγηση validation/test παρατηρήσεις.
+Τα προφίλ και η σταθερή ταυτότητα του πλέγματος παραμένουν τα υπάρχοντα.
+Τα cross/spatial/prior του κανονικού Pilot τροφοδοτούν την ίδια προηγούμενη
+μέθοδο εκτίμησης των ευρών λ1/λ2. Κάθε ανεξάρτητο επόμενο Optuna trial και το
+τελικό training ξεκινούν από το ίδιο αρχικό a0 και β_best της σάρωσης, ώστε η
+σύγκριση λ να κρατά κοινή αρχικοποίηση. Το β παραμένει trainable και εκεί.
+Τα checkpoints κρατούν β, optimizer state και dispersion settings· το Resume
+επαναφέρει όλα αυτά. Validation/Test χρησιμοποιούν το εκπαιδευμένο β του
+αποθηκευμένου τελικού μοντέλου.
+
+Με ενεργό β το Eikonal λύνει **διαφορετικό πεδίο ανά event και ανά ενεργή
+συχνότητα**, κοινό για τους αντίστοιχους σταθμούς. Δεν χρησιμοποιείται κοινός
+ανεξάρτητος συχνότητας χρόνος ούτε εισάγονται ελεύθερα Δτ. Για 50 συχνότητες
+μπορεί να απαιτούνται 50 solves ανά event και αξιολόγηση. Αυτό επιβαρύνει
+σημαντικά ειδικά τη σάρωση 101 τιμών. Όλοι οι υπολογισμοί ακολουθούν τη συσκευή
+του μοντέλου (CPU ή πραγματικό CUDA backend).
+
+### Επιλογή CPU / GPU από το GUI
+
+Οι κοινές επιλογές **Execution device: CPU / GPU** βρίσκονται στην καρτέλα
+Model / Training Strategy. Η επιλογή εφαρμόζεται στον YAML editor και
+αποθηκεύεται με **Save configuration**, ή απευθείας στο νέο run με **Create**.
+Το GPU αποθηκεύει `device: cuda` και ελέγχει ότι υπάρχει διαθέσιμη CUDA GPU.
+Τα κουμπιά κλειδώνουν όσο εκτελείται εκπαίδευση, καθώς και όταν το ίδιο run
+εκτελείται σε άλλο παράθυρο. Η αλλαγή συσκευής εφαρμόζεται στην επόμενη
+εκτέλεση, χωρίς μεταφορά μιας ενεργής εκπαίδευσης στη μέση. Όπως κάθε αλλαγή
+configuration, ακυρώνει την εγκυρότητα προηγούμενων εξαρτώμενων αποτελεσμάτων.
+Το Live execution εμφανίζει την πραγματική συσκευή και τον solver.
 
 ### Παλαιότερη ροή από terminal
 
@@ -878,3 +962,61 @@ Historical SUM checkpoints and studies are preserved; their lambda rankings do
 not directly apply to MEAN training. Use a new study folder for the new objective.
 
 Τα παλαιότερα GDP notebooks και τα CSV τους έχουν αφαιρεθεί.
+
+## Independent Eikonal arrival-difference inversion
+
+Run `eikonal_inversion/eikonal_inversion.py` from PyCharm to select a preprocessing run and audit
+`boundaries.hd5` P picks and `voxel_info.hd5` geometry. This separate application
+uses the saved Valianatos P reference model, SciPy L-BFGS-B and a verified
+discrete adjoint, without importing or modifying the FNN implementation.
+Its controls are in `eikonal_inversion/eikonal_inversion.yaml`, separate from the shared preprocessing configuration;
+`device: cpu` or `device: gpu` selects the numerical Eikonal/adjoint backend.
+Every added setting is annotated as belonging to this implementation.
+
+Numerical verification, pilot, persistent Optuna, final training and frozen test
+are gated stages. PyCharm Run defaults to an input audit; real-data optimization
+requires an explicit stage. See [the full guide](eikonal_inversion/README.md)
+for commands, input schemas, checkpoint semantics, diagnostics and the
+first-order solver's accuracy limits.
+
+## Coordinate FNN with Eikonal arrival inversion
+
+Run `eikonal_fnn/eikonal_fnn.py` for an FNN mapping normalized voxel
+coordinates to a shared 3-D parameter field. Configure CPU/GPU, hidden layers,
+learning rate and optional secondary Optuna in `eikonal_fnn/eikonal_fnn.yaml`. The default
+3-128-128-128-1 Tanh network starts exactly at the Valianatos reference model.
+Only its weights/biases are optimized; custom backward reuses the direct
+inversion's verified discrete adjoint and exactly the same three losses.
+
+Use `--baseline-run /path/to/EIKONAL_INVERSION_run` to inherit that run's physical
+configuration, exact event splits and regularization coefficients for a paired
+comparison. FNN outputs use a separate `EIKONAL_FNN_...` directory, preserving
+all direct-method results. See [the FNN guide](eikonal_fnn/README.md) for staged
+verification/training/test commands and the primary/secondary comparison rules.
+
+The two standalone methods keep their launchers, YAML and implementation
+modules inside their own `eikonal_inversion/` and `eikonal_fnn/` folders.
+Run either launcher directly in PyCharm; both default to an input audit.
+Continue the selected run with `--run-dir /path/to/run --stage all` to perform
+the mandatory verification and subsequent optimization stages. The FNN imports
+the shared numerical functions from `eikonal_inversion/` without duplicating them.
+
+Both standalone folder pickers also accept the parent `Events` directory and
+then display its valid preprocessing runs for selection. All three required
+files (`config.yaml`, `boundaries.hd5`, `voxel_info.hd5`) are checked before
+creating output directories, so selecting the parent cannot create a partial run.
+
+Standalone Eikonal applications print startup, requested device, voxel-grid
+loading, P-pick loading progress, input fingerprint checks and source counts
+during long forward/adjoint passes. CPU/GPU is selected by `device` in the
+corresponding YAML before starting a new run; existing runs retain their saved
+configuration. SciPy L-BFGS-B remains on CPU while the GPU backend executes
+the numerical Eikonal and discrete adjoint on CUDA.
+
+CUDA Eikonal evaluations now batch independent sources and reuse forward tapes
+for the event-mode adjoint. Configure `solver.gpu_batch_size` (default 32) in
+`eikonal_inversion/eikonal_inversion.yaml`; the memory budget and free VRAM cap
+the actual batch. The same backend accelerates the coordinate FNN. The
+float64 discretization and loss definitions are preserved. See
+`diagnostics/eikonal_gpu_batching.json` for a fixed-model benchmark on 64 real
+training events (9.02 s sequential versus 0.246 s with batch 32).

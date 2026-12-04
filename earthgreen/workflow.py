@@ -473,6 +473,8 @@ def run(input_file, output, settings, velocity_config, *, stage='all', managed=F
     device = resolve_device(settings['device'])
     log('dataset_split', status='loading', input=str(input_file), seed=seed, device=str(device))
     splits = load_event_splits(input_file)
+    if dispersion_settings(settings)['enabled'] and not splits.get('pilot'):
+        raise ValueError('Frequency-dependent pilot requires the published pilot_training_set')
     size = max(1, round(len(splits['training']) * exploration['fraction']))
     exploratory_ids = splits.get('pilot') or sorted(np.random.default_rng(seed).choice(
         splits['training'], size, replace=False).tolist())

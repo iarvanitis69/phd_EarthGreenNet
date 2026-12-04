@@ -1,0 +1,21 @@
+﻿event_id,x_east_km,y_north_km,z_up_km,latitude,longitude,catalog_depth_km,depth_from_local_z_km,xyz_reconstruction_error_km,catalog_location_uncertainty,accepted_stations,pairs
+20140927T002710_quakeml_eu.emsc_event_20140927_0000050,23.4867,13.81901,5.0,36.27,25.34,19.0,19.0,3.235067387034469e-06,not present in this boundaries event record,6,15
+20180610T105745_quakeml_eu.emsc_event_20180610_0000197,97.11619,60.52088,22.0,36.69,26.16,2.0,2.0,4.860704764272103e-06,not present in this boundaries event record,2,1
+20111101T113623_quakeml_eu.emsc_event_20111101_0000082,28.05712,30.47601,23.1,36.4198,25.3909,0.9,0.8999999999999986,5.466434542423185e-06,not present in this boundaries event record,3,3
+20250210T164332_quakeml_eu.emsc_event_20250210_0000296,71.97441,62.74477,4.0,36.71,25.88,20.0,20.0,6.431770016549903e-06,not present in this boundaries event record,13,78
+20250206T124257_quakeml_eu.emsc_event_20250206_0000232,38.05097,73.45285,14.0,36.8063,25.5022,10.0,10.0,4.681742347952453e-06,not present in this boundaries event record,10,45
+20240108T160435_quakeml_eu.emsc_event_20240108_0000176,53.98008,11.62847,13.5,36.2503,25.6796,10.5,10.5,5.730193092688093e-06,not present in this boundaries event record,4,6
+20220311T085223_quakeml_eu.emsc_event_20220311_0000068,68.38273,46.06554,17.0,36.56,25.84,7.0,7.0,4.869821244416245e-06,not present in this boundaries event record,5,10
+20140225T002326_quakeml_eu.emsc_event_20140225_0000031,16.30333,9.37121,14.0,36.23,25.26,10.0,10.0,4.244470188060182e-06,not present in this boundaries event record,5,10
+20110210T030352_quakeml_eu.emsc_event_20110210_0000307,35.81515,66.00279,3.6,36.7393,25.4773,20.4,20.4,4.112012478793694e-06,not present in this boundaries event record,2,1
+20250304T010406_quakeml_eu.emsc_event_20250304_0000302,57.60768,74.97622,21.0,36.82,25.72,3.0,3.0,5.451554585383202e-06,not present in this boundaries event record,11,55
+20160203T211230_quakeml_eu.emsc_event_20160203_0000112,48.62848,41.61774,10.0,36.52,25.62,14.0,14.0,2.8019372454778584e-06,not present in this boundaries event record,3,3
+20140323T042939_quakeml_eu.emsc_event_20140323_0000086,96.21827,60.52088,14.0,36.69,26.15,10.0,10.0,4.522044859591486e-06,not present in this boundaries event record,5,10
+20220118T035911_quakeml_eu.emsc_event_20220118_0000083,51.32224,41.61774,1.0,36.52,25.65,23.0,23.0,1.5765080683931045e-06,not present in this boundaries event record,5,10
+20251207T220635_quakeml_eu.emsc_event_20251207_0000493,51.32224,12.70706,22.0,36.26,25.65,2.0,2.0,2.4849582158508946e-06,not present in this boundaries event record,14,91
+20150312T233302_quakeml_eu.emsc_event_20150312_0000076,39.64927,40.50579,17.0,36.51,25.52,7.0,7.0,1.3927486738244173e-06,not present in this boundaries event record,6,15
+20250212T100321_quakeml_eu.emsc_event_20250212_0000390,48.62848,47.17748,24.0,36.57,25.62,0.0,0.0,5.351081054307419e-06,not present in this boundaries event record,13,78
+20250214T141915_quakeml_eu.emsc_event_20250214_0000191,72.47725,55.09456,11.2,36.6412,25.8856,12.8,12.8,3.5863706081433254e-06,not present in this boundaries event record,15,105
+20250303T171426_quakeml_eu.emsc_event_20250303_0000263,71.07649,58.29698,24.0,36.67,25.87,0.0,0.0,4.654666809675835e-06,not present in this boundaries event record,14,91
+20250312T115708_quakeml_eu.emsc_event_20250312_0000123,57.80523,65.62472,14.0,36.7359,25.7222,10.0,10.0,4.556366363087782e-06,not present in this boundaries event record,14,91
+20220509T122844_quakeml_eu.emsc_event_20220509_0000093,21.69086,6.03536,19.0,36.2,25.32,5.0,5.0,2.694531223070173e-06,not present in this boundaries event record,2,1

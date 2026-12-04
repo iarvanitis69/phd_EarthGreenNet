@@ -1,0 +1,50 @@
+# Configuration for eikonal_inversion.py only.
+# device: cpu or gpu; GPU executes Eikonal and its adjoint on CUDA.
+seed: 42  # eikonal_inversion.py: Numerical control for this inversion only.
+device: gpu  # eikonal_inversion.py: cpu or gpu (CUDA Eikonal/adjoint; SciPy optimizer stays on CPU).
+reference_velocity_model: velocity_model_valianatos  # eikonal_inversion.py: P-wave reference model in the saved preprocessing YAML.
+bounds:  # eikonal_inversion.py: Settings for this inversion stage.
+  minimum_factor: 0.8  # eikonal_inversion.py: Lower slowness / reference slowness; not a velocity factor.
+  maximum_factor: 1.2  # eikonal_inversion.py: Upper slowness / reference slowness; factors must sum to 2.
+arrival_weighting: events  # eikonal_inversion.py: events gives equal event weights; pairs averages all pairs.
+distance_weighted_spatial: false  # eikonal_inversion.py: Weight a-neighbor differences by relative voxel-center distance.
+max_pick_spread_seconds: 3600.0  # eikonal_inversion.py: Maximum UTC P-pick spread within an event, seconds.
+pilot_fraction: 0.1  # eikonal_inversion.py: Fraction of training events used only for the pilot.
+solver:  # eikonal_inversion.py: Settings for this inversion stage.
+  gpu_batch_size: 32  # eikonal_inversion.py: concurrent CUDA sources; automatically capped by memory_budget_mb and available VRAM.
+  refinement: 1  # eikonal_inversion.py: Numerical vertex-grid refinement; does not add inversion unknowns.
+  workers: 1  # eikonal_inversion.py: CPU source workers; CUDA uses one GPU context.
+  memory_budget_mb: 1024  # eikonal_inversion.py: Conservative total source-solver RAM budget, MB.
+  source_mode: auto  # eikonal_inversion.py: auto uses reciprocal station sources only after numerical verification.
+  reciprocity_absolute_tolerance_s: 1.0e-06  # eikonal_inversion.py: Discrete reciprocity absolute tolerance in seconds.
+  reciprocity_relative_tolerance: 1.0e-06  # eikonal_inversion.py: Discrete reciprocity relative tolerance.
+verification:  # eikonal_inversion.py: Settings for this inversion stage.
+  gradient_relative_tolerance: 0.0001  # eikonal_inversion.py: Numerical control for this inversion only.
+  gradient_absolute_tolerance: 1.0e-08  # eikonal_inversion.py: Numerical control for this inversion only.
+  homogeneous_relative_tolerance: 0.1  # eikonal_inversion.py: Numerical control for this inversion only.
+  synthetic_iterations: 35  # eikonal_inversion.py: Numerical control for this inversion only.
+  synthetic_noise_s: 0.001  # eikonal_inversion.py: Gaussian station-pick noise standard deviation, seconds.
+  minimum_synthetic_loss_reduction: 0.5  # eikonal_inversion.py: Numerical control for this inversion only.
+  minimum_synthetic_model_improvement: 0.0  # eikonal_inversion.py: Numerical control for this inversion only.
+  synthetic_lambda1: 1.0e-05  # eikonal_inversion.py: Fixed spatial penalty for the synthetic recovery gate only.
+  synthetic_lambda2: 0.0001  # eikonal_inversion.py: Fixed prior penalty for the synthetic recovery gate only.
+optimizer:  # eikonal_inversion.py: Settings for this inversion stage.
+  method: L-BFGS-B  # eikonal_inversion.py: Numerical control for this inversion only.
+  ftol: 1.0e-10  # eikonal_inversion.py: Numerical control for this inversion only.
+  gtol: 1.0e-07  # eikonal_inversion.py: Numerical control for this inversion only.
+  max_line_search: 30  # eikonal_inversion.py: Numerical control for this inversion only.
+  validation_every: 5  # eikonal_inversion.py: Accepted L-BFGS iterations between diagnostic validation evaluations.
+pilot:  # eikonal_inversion.py: Settings for this inversion stage.
+  max_iterations: 40  # eikonal_inversion.py: Numerical control for this inversion only.
+optuna:  # eikonal_inversion.py: Settings for this inversion stage.
+  trials: 20  # eikonal_inversion.py: Total Optuna trials including the unregularized baseline.
+  max_iterations: 100  # eikonal_inversion.py: Numerical control for this inversion only.
+  lambda1_min: 1.0e-08  # eikonal_inversion.py: Numerical control for this inversion only.
+  lambda1_max: 100.0  # eikonal_inversion.py: Numerical control for this inversion only.
+  lambda2_min: 1.0e-08  # eikonal_inversion.py: Numerical control for this inversion only.
+  lambda2_max: 100.0  # eikonal_inversion.py: Numerical control for this inversion only.
+training:  # eikonal_inversion.py: Settings for this inversion stage.
+  max_iterations: 200  # eikonal_inversion.py: Numerical control for this inversion only.
+diagnostics:  # eikonal_inversion.py: Settings for this inversion stage.
+  sensitivity_probes: 8  # eikonal_inversion.py: Random probes for data-only diag(J^T W J).
+  bound_sigmoid_threshold: 0.01  # eikonal_inversion.py: Fractional sigmoid distance from either slowness bound.

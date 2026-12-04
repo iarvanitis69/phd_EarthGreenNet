@@ -1,0 +1,232 @@
+{
+  "events_checked": 20,
+  "pairs_checked": 719,
+  "violating_pairs": 139,
+  "violating_pair_percent": 19.33240611961057,
+  "partial_whole_validation_continuous_MSE_lower_bound_s2": 0.4979117128832946,
+  "top_incompatibilities": [
+    {
+      "event_id": "20180610T105745_quakeml_eu.emsc_event_20180610_0000197",
+      "station1": "HA.SNT5",
+      "station2": "HT.CMBO",
+      "observed_delta_t_s": -15.5,
+      "station_separation_km": 7.529335250179793,
+      "continuous_Eikonal_max_abs_delta_bound_s": 2.101209837259477,
+      "excess_over_physical_bound_s": 13.398790162740523,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.4007312005025719
+    },
+    {
+      "event_id": "20250304T010406_quakeml_eu.emsc_event_20250304_0000302",
+      "station1": "HT.AKRO",
+      "station2": "HT.GVRL",
+      "observed_delta_t_s": 12.659,
+      "station_separation_km": 3.997920148039478,
+      "continuous_Eikonal_max_abs_delta_bound_s": 1.1156986459645055,
+      "excess_over_physical_bound_s": 11.543301354035496,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0054077843405064005
+    },
+    {
+      "event_id": "20250304T010406_quakeml_eu.emsc_event_20250304_0000302",
+      "station1": "HA.SNT5",
+      "station2": "HT.AKRO",
+      "observed_delta_t_s": -12.76,
+      "station_separation_km": 5.040085796263792,
+      "continuous_Eikonal_max_abs_delta_bound_s": 1.4065355710503606,
+      "excess_over_physical_bound_s": 11.35346442894964,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0052313780251389925
+    },
+    {
+      "event_id": "20250303T171426_quakeml_eu.emsc_event_20250303_0000263",
+      "station1": "HA.SNT5",
+      "station2": "HT.THR3",
+      "observed_delta_t_s": 11.129,
+      "station_separation_km": 0.77926048411298,
+      "continuous_Eikonal_max_abs_delta_bound_s": 0.21746804207804094,
+      "excess_over_physical_bound_s": 10.911531957921959,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.002920465307808875
+    },
+    {
+      "event_id": "20250303T171426_quakeml_eu.emsc_event_20250303_0000263",
+      "station1": "HA.SNT5",
+      "station2": "HT.THR5",
+      "observed_delta_t_s": 11.249,
+      "station_separation_km": 4.513452666916982,
+      "continuous_Eikonal_max_abs_delta_bound_s": 1.259568186116367,
+      "excess_over_physical_bound_s": 9.989431813883634,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0024477224284789657
+    },
+    {
+      "event_id": "20250304T010406_quakeml_eu.emsc_event_20250304_0000302",
+      "station1": "HL.THERA",
+      "station2": "HT.AKRO",
+      "observed_delta_t_s": -11.69,
+      "station_separation_km": 7.120308554725702,
+      "continuous_Eikonal_max_abs_delta_bound_s": 1.9870628524815914,
+      "excess_over_physical_bound_s": 9.702937147518409,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0038209005393138257
+    },
+    {
+      "event_id": "20250303T171426_quakeml_eu.emsc_event_20250303_0000263",
+      "station1": "HA.SNT5",
+      "station2": "HT.AKRO",
+      "observed_delta_t_s": 10.3,
+      "station_separation_km": 5.040085796263792,
+      "continuous_Eikonal_max_abs_delta_bound_s": 1.4065355710503606,
+      "excess_over_physical_bound_s": 8.89346442894964,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0019400929540078628
+    },
+    {
+      "event_id": "20250303T171426_quakeml_eu.emsc_event_20250303_0000263",
+      "station1": "HA.SNT5",
+      "station2": "HT.THR8",
+      "observed_delta_t_s": 10.699,
+      "station_separation_km": 7.504505751027175,
+      "continuous_Eikonal_max_abs_delta_bound_s": 2.094280674705258,
+      "excess_over_physical_bound_s": 8.604719325294742,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0018161596023131082
+    },
+    {
+      "event_id": "20250303T171426_quakeml_eu.emsc_event_20250303_0000263",
+      "station1": "HT.CMBO",
+      "station2": "HT.THR3",
+      "observed_delta_t_s": 9.559,
+      "station_separation_km": 6.885452230790657,
+      "continuous_Eikonal_max_abs_delta_bound_s": 1.921521552778788,
+      "excess_over_physical_bound_s": 7.637478447221211,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0014308054609440866
+    },
+    {
+      "event_id": "20250303T171426_quakeml_eu.emsc_event_20250303_0000263",
+      "station1": "HT.CMBO",
+      "station2": "HT.THR5",
+      "observed_delta_t_s": 9.679,
+      "station_separation_km": 7.905872258574636,
+      "continuous_Eikonal_max_abs_delta_bound_s": 2.20628993262548,
+      "excess_over_physical_bound_s": 7.47271006737452,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0013697359632810172
+    },
+    {
+      "event_id": "20250303T171426_quakeml_eu.emsc_event_20250303_0000263",
+      "station1": "HA.SNT5",
+      "station2": "HL.THERA",
+      "observed_delta_t_s": 9.73,
+      "station_separation_km": 8.260658105369089,
+      "continuous_Eikonal_max_abs_delta_bound_s": 2.305299936382071,
+      "excess_over_physical_bound_s": 7.424700063617929,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0013521921858979612
+    },
+    {
+      "event_id": "20140323T042939_quakeml_eu.emsc_event_20140323_0000086",
+      "station1": "HL.ANAF",
+      "station2": "HL.SANT",
+      "observed_delta_t_s": -14.79,
+      "station_separation_km": 28.180032490046916,
+      "continuous_Eikonal_max_abs_delta_bound_s": 7.864195113501465,
+      "excess_over_physical_bound_s": 6.925804886498534,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.010706869045947986
+    },
+    {
+      "event_id": "20140323T042939_quakeml_eu.emsc_event_20140323_0000086",
+      "station1": "HL.ANAF",
+      "station2": "HL.SAP3",
+      "observed_delta_t_s": -17.87,
+      "station_separation_km": 39.348762129034,
+      "continuous_Eikonal_max_abs_delta_bound_s": 10.981049896474605,
+      "excess_over_physical_bound_s": 6.888950103525396,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.010593221769835393
+    },
+    {
+      "event_id": "20250304T010406_quakeml_eu.emsc_event_20250304_0000302",
+      "station1": "HL.SAP3",
+      "station2": "HT.AKRO",
+      "observed_delta_t_s": -9.59,
+      "station_separation_km": 9.741762857881524,
+      "continuous_Eikonal_max_abs_delta_bound_s": 2.7186314952227506,
+      "excess_over_physical_bound_s": 6.87136850477725,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0019162217990440235
+    },
+    {
+      "event_id": "20250304T010406_quakeml_eu.emsc_event_20250304_0000302",
+      "station1": "HA.SNT5",
+      "station2": "HT.THR3",
+      "observed_delta_t_s": -6.971,
+      "station_separation_km": 0.77926048411298,
+      "continuous_Eikonal_max_abs_delta_bound_s": 0.21746804207804094,
+      "excess_over_physical_bound_s": 6.753531957921959,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.001851063064394205
+    },
+    {
+      "event_id": "20250304T010406_quakeml_eu.emsc_event_20250304_0000302",
+      "station1": "HT.AKRO",
+      "station2": "HT.THR5",
+      "observed_delta_t_s": 8.909,
+      "station_separation_km": 7.871218704838536,
+      "continuous_Eikonal_max_abs_delta_bound_s": 2.1966191734433123,
+      "excess_over_physical_bound_s": 6.712380826556688,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0018285737159385493
+    },
+    {
+      "event_id": "20250303T171426_quakeml_eu.emsc_event_20250303_0000263",
+      "station1": "HA.SNT1",
+      "station2": "HA.SNT5",
+      "observed_delta_t_s": -7.37,
+      "station_separation_km": 3.2526780661479524,
+      "continuous_Eikonal_max_abs_delta_bound_s": 0.9077241114831495,
+      "excess_over_physical_bound_s": 6.46227588851685,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0010243575760230143
+    },
+    {
+      "event_id": "20250303T171426_quakeml_eu.emsc_event_20250303_0000263",
+      "station1": "HT.CMBO",
+      "station2": "HT.THR8",
+      "observed_delta_t_s": 9.129,
+      "station_separation_km": 9.677715429583575,
+      "continuous_Eikonal_max_abs_delta_bound_s": 2.700757794302393,
+      "excess_over_physical_bound_s": 6.4282422056976065,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0010135963955826145
+    },
+    {
+      "event_id": "20250304T010406_quakeml_eu.emsc_event_20250304_0000302",
+      "station1": "HA.SNT1",
+      "station2": "HT.AKRO",
+      "observed_delta_t_s": -7.85,
+      "station_separation_km": 6.9947718515259645,
+      "continuous_Eikonal_max_abs_delta_bound_s": 1.9520293539142226,
+      "excess_over_physical_bound_s": 5.897970646085777,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.0014117718239484364
+    },
+    {
+      "event_id": "20140323T042939_quakeml_eu.emsc_event_20140323_0000086",
+      "station1": "HL.ANAF",
+      "station2": "HT.THT1",
+      "observed_delta_t_s": -14.35,
+      "station_separation_km": 30.975237897378612,
+      "continuous_Eikonal_max_abs_delta_bound_s": 8.644252436477752,
+      "excess_over_physical_bound_s": 5.705747563522248,
+      "exactly_colocated": false,
+      "partial_whole_validation_physical_MSE_bound_s2": 0.007266865013089301
+    }
+  ],
+  "formula": "abs(T(h,s1)-T(h,s2)) <= S_max_global * distance(s1,s2)",
+  "assumptions": "Continuous isotropic positive slowness bounded by saved S_max, convex rectangular domain, same event and common clock; bound is independent of hypocenter.",
+  "limitation": "Not an exact lower bound on the finite-grid numerical objective. Small violations can be numerical. A spatial sample is not a prevalence estimate for all validation events."
+}

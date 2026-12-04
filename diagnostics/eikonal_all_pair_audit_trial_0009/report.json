@@ -1,0 +1,394 @@
+{
+  "run": "/media/iarv/Samsung/Events/2026_11_25_17_54_43/output/EIKONAL_INVERSION_2026-12-03_13-42-56",
+  "trial": 9,
+  "snapshot": {
+    "snapshot": "2026-12-03T20:10:52.801753",
+    "best_at_snapshot": 9,
+    "selected_trial": 9,
+    "trials": [
+      {
+        "trial": 0,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 1,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 2,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 3,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 4,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 5,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 6,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 7,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 8,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 9,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 10,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 11,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 12,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 13,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 14,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 15,
+        "state": "COMPLETE"
+      },
+      {
+        "trial": 16,
+        "state": "RUNNING"
+      }
+    ]
+  },
+  "totals": {
+    "training": {
+      "events": 3584,
+      "pairs": 178326,
+      "violating_pairs": 26880,
+      "events_with_violation": 2638,
+      "events_with_no_compatible_pair": 19,
+      "max_excess_s": 16.220859705101965,
+      "violating_percent": 15.07351704182228,
+      "continuous_equal_event_MSE_lower_bound_s2": 1.0522726451063042,
+      "excess_count_above_seconds": {
+        "0.1": 25352,
+        "0.5": 20545,
+        "1.0": 16044,
+        "2.0": 9412
+      }
+    },
+    "validation": {
+      "events": 448,
+      "pairs": 18205,
+      "violating_pairs": 2641,
+      "events_with_violation": 287,
+      "events_with_no_compatible_pair": 5,
+      "max_excess_s": 13.398790162740523,
+      "violating_percent": 14.50700357044768,
+      "continuous_equal_event_MSE_lower_bound_s2": 1.369844263957704,
+      "excess_count_above_seconds": {
+        "0.1": 2470,
+        "0.5": 2026,
+        "1.0": 1572,
+        "2.0": 953
+      }
+    },
+    "test": {
+      "events": 448,
+      "pairs": 21541,
+      "violating_pairs": 2961,
+      "events_with_violation": 321,
+      "events_with_no_compatible_pair": 3,
+      "max_excess_s": 11.226179515324974,
+      "violating_percent": 13.745879949863053,
+      "continuous_equal_event_MSE_lower_bound_s2": 1.1146059290069392,
+      "excess_count_above_seconds": {
+        "0.1": 2791,
+        "0.5": 2236,
+        "1.0": 1721,
+        "2.0": 987
+      }
+    },
+    "all": {
+      "events": 4480,
+      "pairs": 218072,
+      "violating_pairs": 32482,
+      "events_with_violation": 3246,
+      "events_with_no_compatible_pair": 27,
+      "max_excess_s": 16.220859705101965,
+      "violating_percent": 14.895080523863678,
+      "continuous_equal_event_MSE_lower_bound_s2": 1.090263135381509,
+      "excess_count_above_seconds": {
+        "0.1": 30613,
+        "0.5": 24807,
+        "1.0": 19337,
+        "2.0": 11352
+      }
+    }
+  },
+  "S_max_global_s_km": 0.27906976744186046,
+  "threshold_excess_seconds": 1e-09,
+  "loss_partitions": {
+    "training": {
+      "initial": {
+        "original_MSE_s2": 5.13810969071978,
+        "violating_contribution_s2": 2.6414618281433233,
+        "violating_share_of_loss_percent": 51.40921442207066,
+        "compatible_contribution_original_denominators_s2": 2.4966478625764568,
+        "filtered_MSE_s2": 3.281941796691859,
+        "filtered_RMSE_s": 1.8116130372383223,
+        "original_events": 3584,
+        "retained_events": 3565,
+        "events_with_all_pairs_removed": 19,
+        "original_pairs": 178326,
+        "retained_pairs": 151446,
+        "weighting": "events"
+      },
+      "final": {
+        "original_MSE_s2": 4.631396809179448,
+        "violating_contribution_s2": 2.6167627976155803,
+        "violating_share_of_loss_percent": 56.500509574760365,
+        "compatible_contribution_original_denominators_s2": 2.014634011563868,
+        "filtered_MSE_s2": 2.6772915177063976,
+        "filtered_RMSE_s": 1.6362431108201487,
+        "original_events": 3584,
+        "retained_events": 3565,
+        "events_with_all_pairs_removed": 19,
+        "original_pairs": 178326,
+        "retained_pairs": 151446,
+        "weighting": "events"
+      }
+    }
+  },
+  "residual_events_available": {
+    "training": 3584,
+    "validation": 0,
+    "test": 0
+  },
+  "top_stations_all": [
+    {
+      "dataset": "all",
+      "station": "HA.SNT1",
+      "pairs": 34117,
+      "violating_pairs": 8016,
+      "events": 3437,
+      "violating_events": 2338,
+      "max_excess_s": 11.82227588851685,
+      "violating_percent": 23.495618020341766
+    },
+    {
+      "dataset": "all",
+      "station": "HT.AKRO",
+      "pairs": 33712,
+      "violating_pairs": 7313,
+      "events": 3465,
+      "violating_events": 2346,
+      "max_excess_s": 14.032937147518409,
+      "violating_percent": 21.692572377788323
+    },
+    {
+      "dataset": "all",
+      "station": "HT.THR3",
+      "pairs": 25479,
+      "violating_pairs": 6623,
+      "events": 2045,
+      "violating_events": 1753,
+      "max_excess_s": 10.911531957921959,
+      "violating_percent": 25.993955806742807
+    },
+    {
+      "dataset": "all",
+      "station": "HL.THERA",
+      "pairs": 35844,
+      "violating_pairs": 6104,
+      "events": 3919,
+      "violating_events": 2343,
+      "max_excess_s": 16.220859705101965,
+      "violating_percent": 17.029349402968418
+    },
+    {
+      "dataset": "all",
+      "station": "HL.SANT",
+      "pairs": 32348,
+      "violating_pairs": 5705,
+      "events": 3629,
+      "violating_events": 2253,
+      "max_excess_s": 16.220859705101965,
+      "violating_percent": 17.636329912204772
+    },
+    {
+      "dataset": "all",
+      "station": "HL.SAP3",
+      "pairs": 34880,
+      "violating_pairs": 5705,
+      "events": 3831,
+      "violating_events": 2295,
+      "max_excess_s": 12.086650626555592,
+      "violating_percent": 16.356077981651374
+    },
+    {
+      "dataset": "all",
+      "station": "HT.THR8",
+      "pairs": 28695,
+      "violating_pairs": 5394,
+      "events": 2419,
+      "violating_events": 1643,
+      "max_excess_s": 13.994251439202896,
+      "violating_percent": 18.797699947726084
+    },
+    {
+      "dataset": "all",
+      "station": "HT.CMBO",
+      "pairs": 35874,
+      "violating_pairs": 5190,
+      "events": 4074,
+      "violating_events": 1957,
+      "max_excess_s": 13.398790162740523,
+      "violating_percent": 14.467302224452249
+    },
+    {
+      "dataset": "all",
+      "station": "HA.SNT5",
+      "pairs": 16428,
+      "violating_pairs": 4439,
+      "events": 1570,
+      "violating_events": 1256,
+      "max_excess_s": 13.398790162740523,
+      "violating_percent": 27.020939858777698
+    },
+    {
+      "dataset": "all",
+      "station": "HT.THR5",
+      "pairs": 22391,
+      "violating_pairs": 4355,
+      "events": 1754,
+      "violating_events": 1403,
+      "max_excess_s": 12.086650626555592,
+      "violating_percent": 19.449778929033986
+    },
+    {
+      "dataset": "all",
+      "station": "HT.GVRL",
+      "pairs": 21843,
+      "violating_pairs": 3980,
+      "events": 1742,
+      "violating_events": 1326,
+      "max_excess_s": 11.543301354035496,
+      "violating_percent": 18.22094034702193
+    },
+    {
+      "dataset": "all",
+      "station": "HT.ANYD",
+      "pairs": 31804,
+      "violating_pairs": 826,
+      "events": 2873,
+      "violating_events": 482,
+      "max_excess_s": 10.403765867493094,
+      "violating_percent": 2.5971575902402213
+    },
+    {
+      "dataset": "all",
+      "station": "HT.CHRI",
+      "pairs": 6950,
+      "violating_pairs": 594,
+      "events": 517,
+      "violating_events": 204,
+      "max_excess_s": 11.226179515324974,
+      "violating_percent": 8.546762589928058
+    },
+    {
+      "dataset": "all",
+      "station": "HT.THT1",
+      "pairs": 866,
+      "violating_pairs": 184,
+      "events": 233,
+      "violating_events": 102,
+      "max_excess_s": 10.901622610024706,
+      "violating_percent": 21.247113163972287
+    },
+    {
+      "dataset": "all",
+      "station": "HL.ANAF",
+      "pairs": 27060,
+      "violating_pairs": 140,
+      "events": 2468,
+      "violating_events": 97,
+      "max_excess_s": 6.925804886498536,
+      "violating_percent": 0.5173688100517368
+    },
+    {
+      "dataset": "all",
+      "station": "HL.SAP4",
+      "pairs": 552,
+      "violating_pairs": 134,
+      "events": 130,
+      "violating_events": 68,
+      "max_excess_s": 8.906048209146165,
+      "violating_percent": 24.27536231884058
+    },
+    {
+      "dataset": "all",
+      "station": "HT.THT2",
+      "pairs": 304,
+      "violating_pairs": 91,
+      "events": 59,
+      "violating_events": 44,
+      "max_excess_s": 10.632129439412534,
+      "violating_percent": 29.93421052631579
+    },
+    {
+      "dataset": "all",
+      "station": "HL.AMGA",
+      "pairs": 31380,
+      "violating_pairs": 88,
+      "events": 2815,
+      "violating_events": 77,
+      "max_excess_s": 6.610309843112434,
+      "violating_percent": 0.2804333970681963
+    },
+    {
+      "dataset": "all",
+      "station": "HC.THT2",
+      "pairs": 133,
+      "violating_pairs": 48,
+      "events": 36,
+      "violating_events": 22,
+      "max_excess_s": 12.109829439412534,
+      "violating_percent": 36.090225563909776
+    },
+    {
+      "dataset": "all",
+      "station": "HA.IOSI",
+      "pairs": 15484,
+      "violating_pairs": 35,
+      "events": 1172,
+      "violating_events": 27,
+      "max_excess_s": 5.770355924178132,
+      "violating_percent": 0.22603978300180833
+    }
+  ],
+  "formula": "abs(delta_t_obs) <= S_max_global * station_distance",
+  "assumptions": "Continuous isotropic positive bounded slowness; convex domain. Independent of hypocenter.",
+  "caveat": "A data/physics compatibility flag, not proof of wrong picks; small violations can reflect discretization. Physical lower bound is not a rigorous bound on the finite-grid solver.",
+  "filtered_loss": "Same frozen model; pairs removed only in diagnostic calculations. Equal-event means renormalized within retained events; events with zero retained pairs omitted and counted.",
+  "pending": "No saved validation/test residuals in this completed trial: actual loss contributions and filtered losses for those sets require deferred forward solves. No missing residual is treated as zero.",
+  "test_scope": "All-set pick-quality check expressly requested; no test prediction or model/hyperparameter selection.",
+  "new_forward_solves": false,
+  "data_or_checkpoints_modified": false
+}

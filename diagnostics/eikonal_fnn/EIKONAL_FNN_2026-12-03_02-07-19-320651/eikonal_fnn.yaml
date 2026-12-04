@@ -1,0 +1,35 @@
+inversion_config: eikonal_inversion.yaml
+baseline_run: null
+device: cpu
+seed: 42
+torch_threads: 1
+hidden_layers:
+- 128
+- 128
+- 128
+activation: tanh
+learning_rate: 0.001
+epochs: 200
+lambda1: 1.0
+lambda2: 0.1
+optuna:
+  enabled: false
+  trials: 20
+  epochs: 100
+  learning_rate_min: 0.0001
+  learning_rate_max: 0.01
+  widths:
+  - 64
+  - 128
+  - 256
+  depths:
+  - 2
+  - 3
+  - 4
+  activations:
+  - tanh
+  tune_regularization: false
+  lambda1_min: 1.0e-08
+  lambda1_max: 100.0
+  lambda2_min: 1.0e-08
+  lambda2_max: 100.0

@@ -7,6 +7,35 @@ from earthgreen.gui import lambda_results, progress_line
 
 
 class LiveOutputTests(unittest.TestCase):
+    def test_beta_search_summary_with_single_observation_count(self):
+        line=progress_line(dict(stage='pilot_beta_search',status='complete',beta_best=.059,
+            best_cross=1.982533767975903,baseline_cross_beta_zero=2.001668423765418,
+            reduction_percent=.9559353368586361,trials=101,observations=14884))
+        self.assertIn('N=14884',line)
+        self.assertNotIn('N=14884/',line)
+        self.assertIn('beta best=0.059',line)
+        self.assertIn('trials=101',line)
+
+    def test_poll_continues_after_bad_display_event_and_consumes_completion(self):
+        import queue
+        from unittest.mock import MagicMock
+        from earthgreen.gui import Application
+        app=MagicMock()
+        app.progress_events=queue.Queue();app.messages=queue.Queue();app.run=None
+        app.live_output.index.return_value='3.0'
+        app.progress_events.put(dict(stage='pilot_beta_search',observations=14884,beta_best=.059))
+        app.progress_events.put(dict(stage='malformed',cross=None))
+        app.progress_events.put(dict(stage='exploration',epoch=1,cross=1.955,beta=.049,observations=14884,full_observations=14884))
+        app.messages.put((True,'Pilot complete'))
+        Application.poll(app)
+        text=app.live_output.insert.call_args.args[1]
+        self.assertIn('N=14884',text)
+        self.assertIn('Progress display error',text)
+        self.assertIn('Epoch 1',text)
+        app.set_busy.assert_called_once_with(False)
+        app.message.set.assert_called_once_with('Pilot complete')
+        app.root.after.assert_called_once_with(200,app.poll)
+
     def test_epoch_and_early_stopping_format(self):
         line = progress_line(dict(stage='exploration', epoch=3, max_epochs=100,
             frequency_substage=1, low_hz=.5, high_hz=2., cross=.8, full_cross=1.9,
