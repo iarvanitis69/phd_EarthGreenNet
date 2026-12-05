@@ -1,0 +1,58 @@
+{
+  "kind": "fixed synthetic operator microbenchmark; no parameter updates",
+  "GPU": "NVIDIA GeForce RTX 4060 Ti",
+  "torch_version": "2.5.1",
+  "dtype": "float64",
+  "cells": [
+    20,
+    20,
+    5
+  ],
+  "nodes": [
+    21,
+    21,
+    6
+  ],
+  "receivers": 8,
+  "absolute_errors": {
+    "times": 1.7763568394002505e-15,
+    "JVP": 2.7755575615628914e-17,
+    "gradient": 1.3322676295501878e-15
+  },
+  "timings": {
+    "forward": {
+      "legacy": {
+        "median_ms": 37.260170007357374,
+        "minimum_ms": 34.5196739945095,
+        "maximum_ms": 45.98872599308379,
+        "repeats": 7
+      },
+      "optimized": {
+        "median_ms": 34.741789000690915,
+        "minimum_ms": 32.205449999310076,
+        "maximum_ms": 39.72579899709672,
+        "repeats": 7
+      },
+      "median_speed_ratio": 1.0724885240255295
+    },
+    "sample_JVP_VJP": {
+      "legacy": {
+        "median_ms": 46.829928003717214,
+        "minimum_ms": 44.95386099733878,
+        "maximum_ms": 49.888376001035795,
+        "repeats": 7
+      },
+      "optimized": {
+        "median_ms": 41.09899800096173,
+        "minimum_ms": 39.83040100138169,
+        "maximum_ms": 46.61476500041317,
+        "repeats": 7
+      },
+      "median_speed_ratio": 1.1394420857321481
+    }
+  },
+  "inversion_executed": false,
+  "optuna_executed": false,
+  "optimizer_executed": false,
+  "caveat": "Warm caches, seven repetitions, shared GPU. Ratios are local measurements, not guaranteed end-to-end speedup or GPU utilization."
+}

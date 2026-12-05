@@ -131,7 +131,7 @@ class CoreTests(unittest.TestCase):
         self.assertAlmostEqual(losses[0],0.);self.assertAlmostEqual(losses[1],3.)
 
     def test_completed_optuna_trials_not_rerun_on_resume(self):
-        c=deepcopy(self.c);c['search']['trials']=2;seen=[]
+        c=deepcopy(self.c);c['search']['trials']=2;c['search']['minimum_trials']=1;seen=[]
         def fake(base,event,candidate,*args):
             if not seen:
                 np.testing.assert_array_equal(candidate.xyz,event.reference.xyz)

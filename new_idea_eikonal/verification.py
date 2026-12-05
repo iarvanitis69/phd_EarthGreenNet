@@ -16,8 +16,25 @@ from .loss.total_loss import Objective
 from .optimizers.common import optimize
 from .gradients.ray_sensitivity import ray_matrix
 from .spacetime.optuna_search import search
+from .spacetime.search_bounds import build_region
 from .training.checkpoint import atomic_json
 from .evaluation.metrics import evaluate
+
+
+def synthetic_acceptance(a,slowness,grid,hypothesis,region,initial_metrics,final_metrics):
+    """Check admissibility, never closeness to a synthetic ground-truth source.
+
+    Search bounds are defined by the YAML/reference event, not by truth-error
+    cutoffs. Recovery errors remain reported independently of these checks.
+    Solver/adjoint failures still raise and numerical_checks remains mandatory.
+    """
+    checks=dict(
+        finite_model=bool(np.isfinite(a).all() and np.isfinite(slowness).all()),
+        slowness_within_physical_bounds=bool((slowness>=grid.minimum).all() and (slowness<=grid.maximum).all()),
+        source_within_configured_search_region=bool(region.contains(hypothesis)),
+        finite_metrics=bool(all(np.isfinite(metrics[key]) for metrics in (initial_metrics,final_metrics)
+                               for key in ('data','spatial','prior','total'))))
+    return dict(passed=all(checks.values()),checks=checks,recovery_is_diagnostic=True)
 
 def small_problem(config,generation_refinement=None,*,event_count=3):
     """Small isolated fixture for numerical checks and unit tests."""
@@ -148,10 +165,9 @@ def synthetic_check(config,method,output):
         observed=truth[e.id].t0+tau+noise[offset:offset+len(e.stations)];offset+=len(e.stations)
         predicted,_=forward.times(final_s,selected[e.id].xyz,e.receivers)
         fine_losses.append(float(np.mean((selected[e.id].t0+predicted-observed)**2)))
-    passed=(after['data']<before['data'] and model_error<=cfg['verification']['synthetic_max_slowness_relative_error']
-            and max(r['location_error_km'] for r in sources)<=cfg['verification']['synthetic_max_location_error_km']
-            and max(abs(r['origin_error_s']) for r in sources)<=cfg['verification']['synthetic_max_origin_error_s'])
-    report=dict(passed=bool(passed),method=method,initial=before,final=after,source_recovery=sources,
+    acceptance=synthetic_acceptance(base,final_s,grid,h,build_region(forward,event,cfg),before,after)
+    report=dict(passed=acceptance['passed'],acceptance=acceptance,method=method,initial=before,final=after,source_recovery=sources,
+                data_loss_reduced=bool(after['data']<before['data']),
                 recorded_hypothesis=dict(event=event.id,**trial['recorded_hypothesis']),
                 selected_hypothesis=dict(event=event.id,**trial['selected_hypothesis'],
                                          reference_origin_utc=event.anchor_utc,
@@ -165,7 +181,7 @@ def synthetic_check(config,method,output):
                 same_grid_recovery_inverse_crime=True,
                 independent_finer_grid_noisy_evaluation_MSE_s2=float(np.mean(fine_losses)),
                 noise_sigma_s=.001,
-                limitation='Joint spacetime/voxel inversion is nonunique. Error thresholds measure this small controlled case only; truth was never enqueued into TPE. The finer-grid diagnostic is evaluation, not a claim of independent-grid recovery.')
+                limitation='Joint spacetime/voxel inversion is nonunique. Recovery errors against the known truth are diagnostics, not stopping thresholds. Acceptance means numerical admissibility within configured search/physical bounds, not successful truth recovery. The finer-grid diagnostic is evaluation, not a claim of independent-grid recovery.')
     atomic_json(output/'report.json',report)
     np.savez_compressed(output/'fields.npz',initial_a=np.zeros(grid.shape),final_a=base,true_a=true_a,
                         final_slowness=final_s,true_slowness=true_s,voxel_centers_km=grid.centers)

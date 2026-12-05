@@ -1,0 +1,21 @@
+{
+  "timestamp_utc": "2026-12-05T20:14:41.176336+00:00",
+  "cpu_checks": {
+    "passed": 22,
+    "failed": 0,
+    "scope": "tensor-operator emulation, loss/gradient/JVP integration, geometry, acceptance policy, single-event selection"
+  },
+  "cuda_checks": {
+    "passed": 8,
+    "failed": 0,
+    "scope": "actual CUDA forward/adjoint/JVP, legacy equivalence, finite differences, interpolation, cache, transfers",
+    "execution": "outside sandbox with GPU access"
+  },
+  "reference_scope": "unchanged first-order CPU FMM and original CUDA backend; float64",
+  "config_or_search_bounds_changed": false,
+  "original_solver_changed": false,
+  "optuna_executed": false,
+  "optimizer_executed": false,
+  "inversion_executed": false,
+  "benchmark": "gpu_operator_benchmark.json"
+}

@@ -20,9 +20,14 @@ class Forward:
         self.limit=None
         if self.solver.estimated_bytes_per_solve*(config['solver']['cache_entries']+1)>config['solver']['max_memory_mb']*1024**2:
             raise MemoryError('Configured source cache exceeds the conservative RAM budget')
+        self.gpu=None
+        if config['device']=='gpu':
+            from .gpu_backend import Backend
+            self.gpu=Backend(self.solver,config['solver']['cache_entries'],config['solver']['max_memory_mb'])
 
     def clear(self) -> None:
         self.cache.clear()
+        if self.gpu is not None:self.gpu.clear()
 
     def field(self, slowness: np.ndarray, source: np.ndarray):
         """One event solve serves all its station predictions."""
@@ -30,7 +35,9 @@ class Forward:
         if key in self.cache:
             self.hits+=1;self.cache.move_to_end(key);return self.cache[key]
         if self.limit is not None and self.solves>=self.limit:raise SolveBudgetExceeded('Trial Eikonal solve budget exhausted')
-        start=time.perf_counter();tape=self.solver.solve(slowness,np.asarray(source))
+        start=time.perf_counter()
+        tape=(self.gpu.solve(slowness,np.asarray(source)) if self.gpu is not None
+              else self.solver.solve(slowness,np.asarray(source)))
         self.wall_s+=time.perf_counter()-start;self.solves+=1
         self.cache[key]=tape
         while len(self.cache)>self.config['solver']['cache_entries']:self.cache.popitem(last=False)
@@ -38,8 +45,11 @@ class Forward:
 
     def times(self, slowness, source, receivers):
         tape=self.field(slowness,source)
-        return self.solver.sample(tape,np.asarray(receivers),np.asarray(source)),tape
+        values=(self.gpu.sample(tape,source,receivers) if self.gpu is not None
+                else self.solver.sample(tape,np.asarray(receivers),np.asarray(source)))
+        return values,tape
 
     def backward(self,tape,source,receivers,coefficients):
         self.adjoints+=1
-        return self.solver.backward(tape,receivers,np.asarray(source),coefficients)
+        return (self.gpu.backward(tape,source,receivers,coefficients) if self.gpu is not None
+                else self.solver.backward(tape,receivers,np.asarray(source),coefficients))

@@ -20,10 +20,10 @@ def value_gradient(times,point,solver):
         gradient.append(values@(np.prod(terms[:,other],axis=1)*np.where(bits[:,axis],1.,-1.))/solver.spacing[axis])
     return float(value),np.asarray(gradient)
 
-def trace(forward,tape,source,receiver,settings: dict) -> np.ndarray:
+def trace(forward,tape,source,receiver,settings: dict,*,times=None) -> np.ndarray:
     """Backtrack all the way to the source; raise on stationary/noncausal paths."""
     solver=forward.solver
-    times=tape.times if solver.device=='cpu' else tape.times.cpu().numpy()
+    if times is None:times=tape.times if solver.device=='cpu' else tape.times.cpu().numpy()
     source=np.asarray(source,dtype=float);point=np.asarray(receiver,dtype=float).copy();path=[point.copy()]
     h=float(np.min(solver.spacing));step=settings['step_fraction']*h
     radius=settings['source_radius_cells']*float(np.linalg.norm(solver.spacing))

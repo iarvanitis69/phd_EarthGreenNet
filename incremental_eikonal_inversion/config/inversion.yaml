@@ -1,0 +1,58 @@
+# Used only by incremental_eikonal_inversion. km, s, km/s, s/km.
+BASE_DIR: /media/iarv/Samsung
+preprocessing_datetime: '2026_11_25_17_54_43'
+splits_file: verification.hd5
+output_root: incremental_eikonal_inversion/outputs
+reference_velocity_model: velocity_model_valianatos
+# Bounds on S, deliberately different from the earlier velocity-bound method.
+slowness_bounds: [0.8, 1.2]
+depth_limits_km: [0.0, 24.0]
+seed: 42
+device: cpu  # dependency repair currently has a verified CPU implementation only
+origin_consistency:
+  coordinate_tolerance_km: 0.00001
+  time_tolerance_seconds: 0.00001
+solver:
+  refinement: 1
+  incremental: true
+  cache_entries: 3
+  max_memory_mb: 512
+  invalidation_fallback_fraction: 0.8
+  update_tolerance_s: 1.0e-12
+  max_relaxations_per_node: 200
+search:
+  # Same limits as the existing single_event_mid_depth profile. No expansion outside these limits.
+  spatial_fraction: 0.30  # nearest admitted station distance
+  time_fraction: 0.20  # earliest admitted arrival minus the saved origin
+  radius_km: null
+  time_offsets_seconds: null
+  trials: 500
+  minimum_trials: 100
+  no_improvement_patience: 50
+  minimum_relative_loss_improvement: 0.001
+  startup_trials: 10
+  target_mse_s2: 0.0001
+  ray_a_bounds: [-10.0, 10.0]
+  revisit_spatial_fraction: 0.25  # fraction of ORIGINAL radius, centred on saved optimum
+  revisit_time_fraction: 0.25
+  revisit_a_half_width: 1.0
+  expand_if_above_target: true
+rays:
+  step_fraction: 0.2
+  source_radius_cells: 1.5
+  max_steps: 10000
+  backtracks: 16
+processing:
+  max_reprocessings_per_event: 5
+  max_queue_steps_per_event: 100
+  max_geometry_passes: 6
+  changed_slowness_tolerance: 1.0e-12
+  arrival_tolerance_s: 0.01
+  affected_events_weight: 1.0  # current MSE + weight * mean(other active training event MSEs)
+  pilot_events: 1
+  pilot_event_id: 20250208T162958_quakeml_eu.emsc_event_20250208_0000250
+verification:
+  field_atol_s: 1.0e-9
+  homogeneous_relative_tolerance: 0.20
+  synthetic_trials: 24
+  seed: 13

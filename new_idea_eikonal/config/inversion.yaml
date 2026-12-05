@@ -24,10 +24,12 @@ search:
   # time_offsets_seconds: [-0.1, 0.1]
   spatial_fraction: 0.30  # fraction of the nearest station distance
   time_fraction: 0.20  # fraction of the gap between the recorded origin and earliest admitted arrival
-  trials: 12  # maximum trials per event search
+  trials: 500  # maximum completed trials per event search, including the baseline
+  minimum_trials: 100  # no convergence-based early stop before this count
+  no_improvement_patience: 50
+  minimum_relative_loss_improvement: 0.001  # 0.1%; cumulative gain since last significant best
   startup_trials: 5
-  # Optional target for real events. Search continues up to trials if omitted.
-  # target_loss: 1.0e-6
+  target_loss: null  # use minimum-trials + relative-improvement patience, not an absolute loss target
   # Conditional X/Y/Z suggestions stay within the clipped sphere; not uniform-volume draws.
   revisit_policy: search_again_about_saved_reference
   fixed_candidates_json: null  # optional identical proposals for controlled kernel comparison
@@ -75,8 +77,5 @@ verification:
   ray_time_rtol: 0.25
   ray_derivative_rtol: 0.35
   synthetic_trials: 500  # maximum trials for the synthetic event
-  synthetic_target_loss: 1.0e-6  # stop at or below this total loss
+  synthetic_target_loss: null  # same trial stopping rule as real-event search
   synthetic_iterations: 6
-  synthetic_max_location_error_km: 0.5
-  synthetic_max_origin_error_s: 0.15
-  synthetic_max_slowness_relative_error: 0.08

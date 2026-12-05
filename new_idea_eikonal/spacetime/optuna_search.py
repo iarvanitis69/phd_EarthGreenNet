@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import timedelta
 import hashlib
 import json
+import logging
 from pathlib import Path
 import pickle
 import os
@@ -10,10 +11,12 @@ import optuna
 import numpy as np
 from .hypoinverse import Hypothesis, utc
 from .search_bounds import build_region
+from .stopping import TrialStopping
 from ..training.trial_runner import run_trial
 from ..training.checkpoint import save,load,atomic_json,field_hash
 
 def search(folder: Path,event,base,previous,events_by_id,forward,method,config):
+    stopping=TrialStopping.from_settings(config['search'])
     folder.mkdir(parents=True,exist_ok=True)
     base=np.array(base,copy=True);base.flags.writeable=False
     context=dict(base_hash=field_hash(base),previous={eid:dict(xyz=h.xyz,t0=h.t0) for eid,h in previous.items()})
@@ -85,43 +88,19 @@ def search(folder: Path,event,base,previous,events_by_id,forward,method,config):
             queued=sum('schedule_index' in t.user_attrs for t in study.trials)
             for index,proposal in enumerate(schedules[event.id][queued:],start=queued):
                 study.enqueue_trial(proposal,user_attrs={'schedule_index':index})
-    target_loss = config['search'].get('target_loss')
-    patience = config['search'].get('no_improvement_patience') if target_loss is None else None
-    tolerance = config['search'].get('minimum_loss_improvement', 0.)
-    startup = config['search']['startup_trials']
-    completed = 0
-    stagnant = 0
-    reference_loss = np.inf
-    best_loss = np.inf
-
-    def track_progress(trial):
-        nonlocal completed, stagnant, reference_loss, best_loss
-        if trial.state != optuna.trial.TrialState.COMPLETE:
-            return
-        completed += 1
-        best_loss = min(best_loss, trial.value)
-        if trial.value < reference_loss - tolerance:
-            reference_loss = trial.value
-            stagnant = 0
-        elif completed > startup:
-            stagnant += 1
-
-    def reached_target():
-        return target_loss is not None and best_loss <= target_loss
-
-    def reached_plateau():
-        return patience is not None and stagnant >= patience
-
     def stop_when_done(study, trial):
-        track_progress(trial)
-        if reached_target() or reached_plateau():
+        if trial.state!=optuna.trial.TrialState.COMPLETE:return
+        stopping.observe(trial.value)
+        logging.getLogger(__name__).info('Optuna completed=%d/%d best=%.9g no_significant_improvement=%d early_stop_eligible=%s',
+            stopping.completed,stopping.max_trials,stopping.best_loss,stopping.stagnant,
+            stopping.completed>=stopping.minimum_trials)
+        if stopping.reason is not None:
             study.stop()
 
     for trial in study.get_trials(deepcopy=False):
-        track_progress(trial)
-    budget = config['search']['trials']
-    if completed < budget and not (reached_target() or reached_plateau()):
-        study.optimize(objective, n_trials=budget-completed,
+        if trial.state==optuna.trial.TrialState.COMPLETE:stopping.observe(trial.value)
+    if stopping.reason is None:
+        study.optimize(objective, n_trials=stopping.max_trials-stopping.completed,
                        callbacks=[persist_sampler, stop_when_done])
     best=study.best_trial
     a,state=load(folder/best.user_attrs['artifact'])
@@ -138,14 +117,13 @@ def search(folder: Path,event,base,previous,events_by_id,forward,method,config):
             effort['completed_optimizer_wall_s']+=record['wall_s']
             proposals.append(dict(trial.params))
         elif trial.state==optuna.trial.TrialState.FAIL:effort['failed_trials']+=1
-    if target_loss is not None:
-        effort['target_loss'] = target_loss
-    if reached_target():
-        effort['search_termination'] = 'target_loss_reached'
-    elif reached_plateau():
-        effort['search_termination'] = 'loss_plateau'
-    else:
-        effort['search_termination'] = 'trial_limit'
+    if stopping.target_loss is not None:effort['target_loss']=stopping.target_loss
+    effort.update(maximum_trials=stopping.max_trials,minimum_trials=stopping.minimum_trials,
+                  no_improvement_patience=stopping.patience,
+                  minimum_relative_loss_improvement=stopping.relative_improvement,
+                  trials_without_significant_improvement=stopping.stagnant,
+                  last_significant_best_loss=stopping.reference_loss,
+                  search_termination=stopping.reason or 'trial_limit')
     anchor = utc(event.anchor_utc)
     state['recorded_hypothesis'] = dict(xyz_km=event.reference.xyz.tolist(), t0_s=event.reference.t0,
                                        origin_time_utc=(anchor+timedelta(seconds=event.reference.t0)).isoformat())

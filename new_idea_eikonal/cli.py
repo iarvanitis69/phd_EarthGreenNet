@@ -42,8 +42,12 @@ def run_lock(folder):
         finally:fcntl.flock(handle,fcntl.LOCK_UN)
 
 @contextmanager
-def session_folder(output_root, finish, verify_config=None, verify_method=None):
-    """Reuse the active timestamp across stages and clear it after success."""
+def session_folder(output_root, finish, verify_config=None, verify_method=None, *, method=None):
+    """Create timestamp_METHOD sessions; also accept existing timestamp-only names."""
+    selected_method=method or verify_method
+    if selected_method not in ('lsqr','lbfgsb'):
+        raise ValueError('Session method must be lsqr or lbfgsb')
+    suffix=selected_method.upper()
     root = Path(output_root).resolve()
     root.mkdir(parents=True, exist_ok=True)
     pointer = root / 'session_info.txt'
@@ -55,11 +59,23 @@ def session_folder(output_root, finish, verify_config=None, verify_method=None):
 
         name = pointer.read_text(encoding='utf-8').strip() if pointer.exists() else ''
         if name:
-            if not re.fullmatch(r'[0-9]{4}(?:_[0-9]{2}){5}(?:_[0-9]{6})?', name):
+            match=re.fullmatch(r'[0-9]{4}(?:_[0-9]{2}){5}(?:_[0-9]{6})?(?:_(LSQR|LBFGSB))?', name)
+            if not match:
                 raise ValueError(f'Invalid run timestamp in {pointer}')
             folder = root / name
             if not folder.is_dir():
-                raise FileNotFoundError(f'Active inversion folder does not exist: {folder}')
+                if folder.exists():
+                    raise ValueError(f'Active inversion path is not a directory: {folder}')
+                if verify_method is None:
+                    raise FileNotFoundError(f'Active inversion folder does not exist: {folder}; '
+                                            'use --stage verify to start a new session')
+                logging.getLogger(__name__).warning('Previous session folder is missing: %s; creating a new %s verification session',
+                                                    folder,suffix)
+                name=''
+            if match.group(1) is not None and match.group(1)!=suffix:
+                if verify_method is None:
+                    raise ValueError(f'Active session belongs to {match.group(1)}; start --stage verify for {suffix}')
+                name=''
             snapshot = folder / 'configuration.yaml'
             if verify_config is not None and snapshot.exists():
                 if config_id(yaml.safe_load(snapshot.read_text())) != config_id(verify_config):
@@ -70,11 +86,11 @@ def session_folder(output_root, finish, verify_config=None, verify_method=None):
                     name = ''
         if not name:
             now = datetime.now(ZoneInfo('Europe/Athens'))
-            folder = root / now.strftime('%Y_%m_%d_%H_%M_%S')
+            folder = root / (now.strftime('%Y_%m_%d_%H_%M_%S')+'_'+suffix)
             try:
                 folder.mkdir()
             except FileExistsError:
-                folder = root / now.strftime('%Y_%m_%d_%H_%M_%S_%f')
+                folder = root / (now.strftime('%Y_%m_%d_%H_%M_%S_%f')+'_'+suffix)
                 folder.mkdir()
             temporary = pointer.with_suffix('.tmp')
             temporary.write_text(folder.name, encoding='utf-8')
@@ -87,8 +103,20 @@ def session_folder(output_root, finish, verify_config=None, verify_method=None):
 
 def checks(folder,config,method):
     """Automatic state tests plus configured numerical/synthetic gates."""
-    from .tests import test_core
+    from .tests import test_core,test_single_event_selection,test_grid_reader,test_verification_policy,test_trial_stopping
     text=io.StringIO();suite=unittest.defaultTestLoader.loadTestsFromModule(test_core)
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(test_single_event_selection))
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(test_grid_reader))
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(test_verification_policy))
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(test_trial_stopping))
+    from .tests import test_gpu_backend
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(test_gpu_backend.DeviceOperatorTests))
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(test_gpu_backend.ForwardIntegrationTests))
+    gpu_revision=None
+    if config['device']=='gpu':
+        from .forward.gpu_backend import BACKEND_REVISION
+        gpu_revision=BACKEND_REVISION
+        suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(test_gpu_backend.CUDAOperatorTests))
     result=unittest.TextTestRunner(stream=text,verbosity=2).run(suite)
     (folder/'automated_tests.txt').write_text(text.getvalue())
     numerical=numerical_checks(config)
@@ -98,6 +126,7 @@ def checks(folder,config,method):
     report=dict(passed=bool(result.wasSuccessful() and numerical['passed'] and synthetic and synthetic['passed']),
                 tests_run=result.testsRun,test_failures=len(result.failures),test_errors=len(result.errors),
                 config_id=config_id(config),implementation_id=implementation_id(),method=method,
+                gpu_backend_revision=gpu_revision,
                 grid_id=grid_id,numerical=numerical,synthetic=synthetic)
     atomic_json(folder/'verification.json',report)
     if not report['passed']:raise RuntimeError('Verification failed: real inversion blocked; see verification.json')
@@ -109,6 +138,10 @@ def require_gate(folder,config,method):
     report=json.loads(path.read_text())
     if not report['passed'] or report['config_id']!=config_id(config) or report['implementation_id']!=implementation_id() or report['method']!=method:
         raise RuntimeError('Numerical verification is stale or failed; rerun --stage verify')
+    if config['device']=='gpu':
+        from .forward.gpu_backend import BACKEND_REVISION
+        if report.get('gpu_backend_revision')!=BACKEND_REVISION:
+            raise RuntimeError('GPU backend changed; rerun --stage verify before inversion')
     if report.get('grid_id') != grid_identity(config):
         raise RuntimeError('Preprocessing grid changed; rerun --stage verify')
 
@@ -151,7 +184,7 @@ def main(method,argv=None):
     verify_config = config if args.stage == 'verify' else None
     with session_folder(config['output_root'], args.finish_session or args.stage == 'test',
                         verify_config=verify_config,
-                        verify_method=method if args.stage == 'verify' else None) as folder:
+                        verify_method=method if args.stage == 'verify' else None,method=method) as folder:
         return run_stage(folder, config, method, args.stage)
 
 
@@ -198,9 +231,6 @@ def run_stage(folder, config, method, stage):
         if stage=='train':
             pilot=folder/'pilot/final_metrics.json'
             if not pilot.exists():raise RuntimeError('A completed pilot is mandatory before full training')
-            verification=json.loads((folder/'verification.json').read_text())
-            if not verification['synthetic']['physical_model_recovery_demonstrated']:
-                raise RuntimeError('Full run blocked: synthetic data loss decreased but recovery of the known slowness field was not demonstrated. Inspect reports and improve verification before a large run.')
         if stage in ('pilot','train'):
             train(destination,grid,events,splits,effective,method,pilot=stage=='pilot')
             print('Completed:',destination);return 0

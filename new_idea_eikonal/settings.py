@@ -23,17 +23,32 @@ def load_config(path: Path=DEFAULT_PATH) -> dict:
     if c['search']['revisit_policy']!='search_again_about_saved_reference':raise ValueError('Unsupported revisit policy')
     if c['evaluation']['heldout_spacetime']!='fixed_saved_reference':raise ValueError('Held-out sources must stay fixed')
     if c['lsqr']['sensitivity'] not in ('discrete','ray'):raise ValueError('Invalid LSQR sensitivity')
+    selected=c['training'].get('pilot_event_id')
+    if selected is not None and (not isinstance(selected,str) or not selected.strip() or c['training']['pilot_events']!=1):
+        raise ValueError('pilot_event_id must be a nonempty ID with pilot_events: 1')
+    validation_count=c['training']['pilot_validation_events']
+    if type(validation_count) is not int or validation_count<0 or (validation_count==0 and selected is None):
+        raise ValueError('Zero pilot_validation_events requires an explicit single pilot_event_id')
     positive=[c['solver']['refinement'],c['solver']['cache_entries'],c['solver']['max_memory_mb'],
               c['search']['trials'],c['optimizer']['max_iterations'],c['optimizer']['max_solves_per_trial'],
               c['optimizer']['a_bound'],c['training']['epochs'],c['rays']['step_fraction'],
               c['rays']['source_radius_cells'],c['rays']['max_steps'],c['rays']['backtracks']]
     if not np.isfinite(positive).all() or min(positive)<=0:raise ValueError('Budgets/scales must be finite positive')
+    maximum=c['search']['trials'];minimum=c['search'].get('minimum_trials',1)
+    if type(maximum) is not int or type(minimum) is not int or not 1<=minimum<=maximum:
+        raise ValueError('Require integer 1 <= minimum_trials <= search.trials')
+    synthetic_maximum=c['verification']['synthetic_trials']
+    if type(synthetic_maximum) is not int or synthetic_maximum<minimum:
+        raise ValueError('verification.synthetic_trials must be an integer >= search.minimum_trials')
     patience = c['search'].get('no_improvement_patience')
     if patience is not None and (type(patience) is not int or patience < 1):
         raise ValueError('no_improvement_patience must be a positive integer')
     improvement = c['search'].get('minimum_loss_improvement', 0.)
     if not np.isfinite(improvement) or improvement < 0:
         raise ValueError('minimum_loss_improvement must be finite and nonnegative')
+    relative=c['search'].get('minimum_relative_loss_improvement',0.)
+    if not np.isfinite(relative) or not 0<=relative<=1:
+        raise ValueError('minimum_relative_loss_improvement must be a finite fraction between 0 and 1')
     for target in (c['search'].get('target_loss'), c['verification'].get('synthetic_target_loss')):
         if target is not None and (not np.isfinite(target) or target < 0):
             raise ValueError('Loss targets must be finite and nonnegative')

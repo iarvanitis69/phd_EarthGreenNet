@@ -18,6 +18,22 @@ from .event_loop import process_event
 def encode(selected):return {eid:dict(xyz=h.xyz,t0=h.t0) for eid,h in selected.items()}
 def decode(selected):return {eid:Hypothesis(np.asarray(h['xyz']),h['t0']) for eid,h in selected.items()}
 
+def pilot_event_ids(splits,config):
+    """Select an explicit single training event without changing published splits."""
+    selected=config['training'].get('pilot_event_id')
+    if selected is not None:
+        if selected not in splits['training']:
+            raise ValueError(f'Configured pilot_event_id is not an available training event: {selected}')
+        if config['training']['pilot_events']!=1:
+            raise ValueError('pilot_event_id requires pilot_events: 1')
+        training_ids=[selected]
+    else:
+        training_ids=splits.get('pilot_training',sorted(splits['training']))[:config['training']['pilot_events']]
+    validation_ids=sorted(splits['validation'])[:config['training']['pilot_validation_events']]
+    if not validation_ids and selected is None:
+        raise ValueError('No-validation pilot is supported only with an explicit single pilot_event_id')
+    return training_ids,validation_ids
+
 def export_model(path,grid,a):
     """Dense 3-D fields, explicit physical bounds and reference quantities."""
     s,_=fields(a,grid);initial,_=fields(np.zeros(grid.shape),grid)
@@ -35,9 +51,11 @@ def train(folder: Path,grid,events,splits,config,method,pilot=False):
     by_id={e.id:e for e in events}
     train_ids=sorted(splits['training']);val_ids=sorted(splits['validation'])
     if pilot:
-        train_ids=splits.get('pilot_training',train_ids)[:config['training']['pilot_events']]
-        val_ids=val_ids[:config['training']['pilot_validation_events']]
-    if not train_ids or not val_ids:raise ValueError('Training and validation events required')
+        train_ids,val_ids=pilot_event_ids(splits,config)
+    if not train_ids or (not val_ids and not pilot):raise ValueError('Training and validation events required')
+    best_key='best_validation' if val_ids else 'best_training'
+    best_path=folder/(best_key+'.npz')
+    selection_metric='validation_data_loss' if val_ids else 'training_data_loss_diagnostic_only'
     checkpoint=folder/'checkpoint.npz';identifier=config_id(config)
     if checkpoint.exists():
         a,state=load(checkpoint)
@@ -61,7 +79,7 @@ def train(folder: Path,grid,events,splits,config,method,pilot=False):
             save(checkpoint,a,state,slowness=fields(a,grid)[0])
         # Re-evaluate ALL training events at the final common model of this epoch.
         training=evaluate(forward,a,[by_id[eid] for eid in train_ids],selected,config)
-        validation=evaluate(forward,a,[by_id[eid] for eid in val_ids],{},config)
+        validation=evaluate(forward,a,[by_id[eid] for eid in val_ids],{},config) if val_ids else None
         s,_=fields(a,grid);row=dict(epoch=epoch+1,training=training,validation=validation,
              model_change_percent=dict(min=float((s/grid.reference-1).min()*100),max=float((s/grid.reference-1).max()*100)),
              process_peak_RSS_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,
@@ -71,15 +89,16 @@ def train(folder: Path,grid,events,splits,config,method,pilot=False):
             import torch
             row['peak_GPU_allocated_mb']=torch.cuda.max_memory_allocated()/1024**2
         state['history'].append(row)
-        if state['best_validation'] is None or validation['data']<state['best_validation']:
-            state['best_validation']=validation['data'];save(folder/'best_validation.npz',a,dict(selected=encode(selected),epoch=epoch+1))
+        score=validation['data'] if validation is not None else training['data']
+        if state.get(best_key) is None or score<state[best_key]:
+            state[best_key]=score;save(best_path,a,dict(selected=encode(selected),epoch=epoch+1,selection_metric=selection_metric))
         state.update(epoch=epoch+1,event_index=0,selected=encode(selected))
         save(checkpoint,a,state,slowness=s)
         atomic_json(folder/'epoch_metrics.json',state['history'])
         export_model(folder/f'model_epoch_{epoch+1:03d}.hd5',grid,a)
     state['cumulative_wall_s']+=time.perf_counter()-start
     save(checkpoint,a,state,slowness=fields(a,grid)[0])
-    best_a,best_state=load(folder/'best_validation.npz')
+    best_a,best_state=load(best_path)
     # Data sensitivity alone: zero forcing on the regularization rows.
     from ..loss.total_loss import Objective
     sources=decode(best_state['selected'])
@@ -94,6 +113,7 @@ def train(folder: Path,grid,events,splits,config,method,pilot=False):
     np.savez_compressed(folder/'data_sensitivity.npz',diagonal_JtJ_a=diagonal.reshape(grid.shape),
                         significant_voxels=np.count_nonzero(diagonal>threshold),threshold=threshold)
     atomic_json(folder/'final_metrics.json',dict(selected_epoch=best_state['epoch'],epochs=state['history'],
+        training_event_ids=train_ids,validation_event_ids=val_ids,validation_evaluated=bool(val_ids),selection_metric=selection_metric,
         completed_trials=sum(r['completed_trials'] for r in state.get('event_study_effort',{}).values()),
         completed_trial_solves=sum(r['completed_trial_solves'] for r in state.get('event_study_effort',{}).values()),
         completed_optimizer_wall_s=sum(r['completed_optimizer_wall_s'] for r in state.get('event_study_effort',{}).values()),
