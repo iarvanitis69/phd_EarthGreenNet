@@ -2,6 +2,32 @@
 
 Ανεξάρτητη ερευνητική υλοποίηση στο `incremental_eikonal_inversion/`. Δεν αλλάζει τους προηγούμενους αλγορίθμους ή τα αρχεία preprocessing. Χρησιμοποιεί μόνο αποθηκευμένες αφίξεις P, Optuna TPE και καμπυλωμένες χαρακτηριστικές της αριθμητικής Eikonal. Δεν καλεί LSQR, adjoint, νευρωνικό, FFT ή Green functions.
 
+## Εγκατάσταση με Conda
+
+Σε Linux x86_64 με Bash, αν η εντολή `conda --version` δεν είναι διαθέσιμη,
+εγκατέστησε το Miniconda. Κράτησε την προεπιλεγμένη διαδρομή `~/miniconda3`
+και επίλεξε την αρχικοποίηση για Bash όταν σε ρωτήσει ο installer.
+[Επίσημες οδηγίες Conda](https://docs.conda.io/projects/conda/en/stable/user-guide/install/linux.html)
+
+```bash
+cd /tmp
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+bash Miniconda3-latest-Linux-x86_64.sh
+source "$HOME/miniconda3/etc/profile.d/conda.sh"
+conda --version
+```
+
+Επίστρεψε στη ρίζα του EarthGreenNet. Αν υπάρχει ήδη το
+`phd_conda_env_p10`, παράλειψε τη γραμμή `conda create`.
+
+```bash
+conda create -n phd_conda_env_p10 python=3.10 pip
+conda activate phd_conda_env_p10
+python -m pip install -r incremental_eikonal_inversion/requirements.txt
+```
+
+Σε κάθε νέο τερματικό, τρέξε `conda activate phd_conda_env_p10` πριν την εκτέλεση.
+
 ## Εκτέλεση
 
 Από τη ρίζα του repository, με τον υπάρχοντα interpreter `phd_conda_env_p10`:
