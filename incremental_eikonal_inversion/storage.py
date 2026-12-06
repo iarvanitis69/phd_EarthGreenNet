@@ -36,14 +36,14 @@ def save(path: Path, state: ModelState, config: dict, metadata: dict, solver=Non
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix('.tmp.hd5')
     with h5py.File(temporary, 'w') as h:
-        h.attrs.update(schema=1, config_id=config['config_id'], metadata=json.dumps(metadata), version=state.version,
+        h.attrs.update(schema=3, averaging_mode=state.mode,spatial_smoothing=json.dumps(state.smoothing),config_id=config['config_id'], metadata=json.dumps(metadata), version=state.version,
                        distance_unit='km',time_unit='s',velocity_unit='km/s',slowness_unit='s/km',
                        axes='X east, Y north, Z up')
         grid = h.create_group('grid')
         for key in ('centers', 'origin', 'spacing', 'depth', 'reference', 'minimum', 'maximum'):
             grid.create_dataset(key, data=getattr(state.grid, key))
         g = h.create_group('model')
-        for key in ('a', 'A', 'N', 'cell_version'):
+        for key in ('a', 'a_data', 'a_neighbors', 'ever_traversed', 'A', 'W', 'N', 'cell_version'):
             g.create_dataset(key, data=getattr(state, key), compression='gzip')
         slow = state.slowness
         for key, value in dict(slowness=slow, velocity=1/slow,
@@ -58,6 +58,7 @@ def save(path: Path, state: ModelState, config: dict, metadata: dict, solver=Non
             ids = np.asarray(list(ray.lengths), dtype=np.int64)
             r.create_dataset('voxel_ids', data=ids)
             r.create_dataset('lengths_km', data=[ray.lengths[int(c)] for c in ids])
+            r.create_dataset('weighted_contributions',data=[ray.weighted_contributions[int(c)] for c in ids])
             r.create_dataset('sampled_slowness', data=[ray.sampled_slowness.get(int(c), np.nan) for c in ids])
             r.create_dataset('path', data=ray.path)
         group = h.create_group('events')
@@ -79,10 +80,18 @@ def save(path: Path, state: ModelState, config: dict, metadata: dict, solver=Non
 
 def load(path: Path, grid, config: dict, solver=None) -> tuple[ModelState, dict]:
     """Restore means by membership, then compare with the stored aggregate arrays."""
-    state = ModelState(grid)
+    state = ModelState(grid,config)
     with h5py.File(path, 'r') as h:
         if h.attrs['config_id'] != config['config_id']:
             raise ValueError('Checkpoint configuration ID differs')
+        if h.attrs.get('averaging_mode','arithmetic')!=state.mode:
+            raise ValueError('Checkpoint averaging mode differs; no silent conversion of an active run')
+        if 'spatial_smoothing' in h.attrs and json.loads(h.attrs['spatial_smoothing'])!=state.smoothing:
+            raise ValueError('Checkpoint spatial smoothing configuration differs')
+        if 'ever_traversed' in h['model']:
+            state.ever_traversed=h['model/ever_traversed'][:].astype(bool)
+        elif state.smoothing['enabled']:
+            raise ValueError('Smoothing checkpoint lacks traversal history')
         for key in ('centers', 'origin', 'spacing', 'depth', 'reference', 'minimum', 'maximum'):
             if not np.array_equal(h['grid'][key][:], getattr(grid, key)):
                 raise ValueError(f'Checkpoint grid {key} differs')
@@ -93,13 +102,17 @@ def load(path: Path, grid, config: dict, solver=None) -> tuple[ModelState, dict]
             ray = Ray(a['event_id'], a['station_id'], a['contribution'], r['path'][:],
                       dict(zip(ids.tolist(), r['lengths_km'][:].tolist())), a['travel_time'], a['residual'],
                       a['model_version'], dict(zip(ids.tolist(), slow.tolist())) if np.isfinite(slow).all() else {})
+            if 'weighted_contributions' in r and not np.allclose(r['weighted_contributions'][:],
+                    [ray.weighted_contributions[int(c)] for c in ids],rtol=0,atol=state.aggregate_atol):
+                raise ValueError('Corrupt stored weighted ray contribution')
             tx.replace_ray(ray)
         for e in h['events'].values():
             eid = e.attrs['event_id']
             tx.hypotheses[eid] = Hypothesis(e['xyz'][:], float(e.attrs['t0']))
             state.reprocessings[eid] = int(e.attrs['reprocessings'])
         tx.commit()
-        for key in ('a', 'A', 'N'):
+        for key in ('a', 'a_data', 'a_neighbors', 'A', 'N', 'W'):
+            if key in ('W','a_data','a_neighbors') and key not in h['model']:continue
             if not np.allclose(getattr(state, key), h['model'][key][:], rtol=0, atol=1e-12):
                 raise ValueError(f'Corrupt stored aggregate {key}')
         state.version = int(h.attrs['version']); state.cell_version = h['model/cell_version'][:]

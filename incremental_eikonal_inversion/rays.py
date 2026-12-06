@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 import numpy as np
-from new_idea_eikonal.forward.ray_tracing import trace, voxel_lengths
+from new_idea_eikonal.forward.ray_tracing import trace
+from .geometry import voxel_lengths
 from .state import Ray, ModelState, Transaction
 
 
@@ -18,7 +19,7 @@ def extract(solver, field, event, hypothesis, parameters: dict[str, float], sett
         else:
             path = trace(SimpleNamespace(solver=solver), field, hypothesis.xyz, receiver,
                          settings, times=field.times)
-        lengths = voxel_lengths(path, solver.grid).ravel()
+        lengths = voxel_lengths(path, solver.grid,settings).ravel()
         cells = np.flatnonzero(lengths > 0)
         slow = (model.slowness_values(cells) if isinstance(model, Transaction)
                 else model.slowness.ravel()[cells] if model is not None else np.zeros(len(cells)))

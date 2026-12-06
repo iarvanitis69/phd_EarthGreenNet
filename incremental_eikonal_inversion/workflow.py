@@ -51,7 +51,7 @@ def run(folder: Path, grid, events, splits, solver, config: dict, *, pilot: bool
         if meta['input_id'] != fingerprint or meta['training_ids'] != training:
             raise ValueError('Input files or training event membership changed since checkpoint')
     else:
-        state = ModelState(grid)
+        state = ModelState(grid,config)
         meta = dict(input_id=fingerprint, training_ids=training, next_event=0, queue=[],
                     queue_steps=0, update_index=0, history=[], status='running', wall_s=0.,
                     catalog={eid:dict(xyz=by_id[eid].reference.xyz.tolist(),t0=by_id[eid].reference.t0,

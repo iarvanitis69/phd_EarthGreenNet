@@ -201,7 +201,7 @@ class Eikonal:
         if isinstance(model, ModelState):
             return np.asarray(self.cell_map @ model.slowness.ravel()).reshape(self.shape)
         nodes = np.asarray(self.cell_map @ model.base.slowness.ravel())
-        ids = np.asarray(list(model.cells), dtype=int)
+        ids = model.affected_cells()
         if len(ids):
             delta = model.slowness_values(ids)-model.base.slowness.ravel()[ids]
             nodes += self.cell_columns[:, ids] @ delta

@@ -58,6 +58,8 @@ def recovery(state, truth_a: np.ndarray) -> dict:
 def synthetic_config(real_config) -> dict:
     config, _, _ = problem()
     config['config_id'] = real_config['config_id']
+    config['voxel_averaging']=deepcopy(real_config['voxel_averaging'])
+    config['spatial_smoothing']=deepcopy(real_config['spatial_smoothing'])
     config['seed'] = real_config['verification']['seed']
     config['search'].update(trials=real_config['verification']['synthetic_trials'],minimum_trials=1,
                             no_improvement_patience=12,ray_a_bounds=[-2.,2.],target_mse_s2=1e-9)
@@ -71,16 +73,14 @@ def experiment_one(config, folder):
     event=replace(event,id='one_event')
     event = replace(event, stations=event.stations[:1],receivers=event.receivers[:1],
                     observed=event.observed[:1],weights=np.ones(1))
-    state = ModelState(grid); solver = Eikonal(grid,config['solver']); by_id={event.id:event}
+    state = ModelState(grid,config); solver = Eikonal(grid,config['solver']); by_id={event.id:event}
     truth = candidate(state,event,event.reference,{'S1':-.6},by_id,solver,config)
     observed = solver.sample(truth.field,event.receivers)
     event = replace(event,observed=observed);by_id[event.id]=event
     before = metrics([solver.sample(solver.solve(state,event.reference.xyz),event.receivers)-observed])
     best = search(state,event,by_id,solver,config,folder/'search',relocate=False)
     best.transaction.commit();state.validate()
-    truth_a=np.zeros(grid.shape)
-    for cell in truth.transaction.cells:
-        truth_a.flat[cell]=-.6
+    truth_a=truth.transaction.overlay_a(np.arange(grid.reference.size)).reshape(grid.shape)
     report=dict(initial=before,final=metrics([best.hypothesis.t0+solver.sample(best.field,event.receivers)-observed]),
                 true_a_ray=-.6,estimated_a_ray=best.parameters['S1'],recovery=recovery(state,truth_a),
                 hypocenter_error_km=0.,origin_time_error_s=0.,inverse_crime=True,
@@ -94,7 +94,7 @@ def experiment_one(config, folder):
 
 def experiment_two(config, folder):
     """Two actual curved rays, shared means and replacement without extra votes."""
-    _,grid,event=problem();event=replace(event,id='two_ray_event');state=ModelState(grid);solver=Eikonal(grid,config['solver'])
+    _,grid,event=problem();event=replace(event,id='two_ray_event');state=ModelState(grid,config);solver=Eikonal(grid,config['solver'])
     # Generate a settled active-vote model, then treat its exact times as picks.
     truth=candidate(state,event,event.reference,{'S1':-.1,'S2':-.1},{event.id:event},solver,config)
     event=replace(event,observed=solver.sample(truth.field,event.receivers));by_id={event.id:event}
@@ -103,8 +103,9 @@ def experiment_two(config, folder):
     shared=[i for i,v in state.voxel_rays.items() if len(v)>1]
     if not shared:
         raise AssertionError('The two synthetic rays did not cross a common voxel')
-    expected={i:sum(state.voxel_rays[i].values())/len(state.voxel_rays[i]) for i in shared}
-    np.testing.assert_allclose(state.a.ravel()[shared],[expected[i] for i in shared],rtol=0,atol=1e-14)
+    from .state import aggregates
+    expected={i:aggregates(state.voxel_rays[i],state.voxel_lengths[i],state.mode)[3] for i in shared}
+    np.testing.assert_allclose(state.a_data.ravel()[shared],[expected[i] for i in shared],rtol=0,atol=1e-14)
     old_n=state.N.copy()
     refreshed=candidate(state,event,event.reference,best.parameters,by_id,solver,config)
     refreshed.transaction.commit();state.validate()
@@ -121,7 +122,7 @@ def experiment_two(config, folder):
 
 def experiment_three(config, folder):
     """Force a curved-ray change; replace Removed/Added/Common contributions."""
-    _,grid,event=problem((10,10,4));state=ModelState(grid);solver=Eikonal(grid,config['solver'])
+    _,grid,event=problem((10,10,4));state=ModelState(grid,config);solver=Eikonal(grid,config['solver'])
     source=np.array([.21,2.1,.8]);receivers=np.array([[5.75,2.1,.8]])
     event=replace(event,stations=('S1',),receivers=receivers,observed=np.zeros(1),weights=np.ones(1),
                   reference=Hypothesis(source,0.))
@@ -160,7 +161,7 @@ def experiment_four(config, folder):
         events.append(replace(event,observed=observed))
     by_id={e.id:e for e in events};orders=[]
     for order,label in ((events,'forward'),(events[::-1],'reverse')):
-        state=ModelState(grid);history=[];rejected=[]
+        state=ModelState(grid,config);history=[];rejected=[]
         initial=[]
         for event in events:
             initial.append(event.reference.t0+solver.sample(solver.solve(state,event.reference.xyz),event.receivers)-event.observed)
@@ -227,7 +228,7 @@ def experiment_five(config, folder):
         row['incremental_speedup']=row['speedup'] if inc.mode=='incremental' else None
         row['passed']=bool(row['max_field_difference_s']<=config['verification']['field_atol_s'] and geometry<1e-7)
         rows.append(row)
-    state=ModelState(grid)
+    state=ModelState(grid,config)
     plots(state,folder/'figures',field=inc)
     return dict(cases=rows,homogeneous=homogeneous,
                 passed=all(r['passed'] for r in rows) and homogeneous['max_relative_error']<=config['verification']['homogeneous_relative_tolerance'],

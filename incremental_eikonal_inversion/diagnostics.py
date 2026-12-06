@@ -30,6 +30,10 @@ def save_search(folder: Path, event_id: str, studies, *, adjust_rays: bool, grid
                 geometry_rejected='rejection_reason' in t.user_attrs,
                 reason=t.user_attrs.get('rejection_reason'),score=t.value,
                 event_mse_s2=t.user_attrs.get('losses',{}).get(event_id),
+                cycle_length=diagnostics.get('cycle_length',0),
+                convergence_state=diagnostics.get('convergence_state','converged' if t.state.name=='COMPLETE' else t.state.name),
+                max_abs_delta_a=diagnostics.get('max_abs_delta_a',max((r['max_abs_delta_a'] for r in t.user_attrs.get('inner_trace',[])),default=0.)),
+                l2_delta_a=diagnostics.get('l2_delta_a',max((r['l2_delta_a'] for r in t.user_attrs.get('inner_trace',[])),default=0.)),
                 changed_voxels=len(diagnostics.get('changed_slowness_voxels',t.user_attrs.get('changed_voxels',[]))),
                 geometry_passes=t.user_attrs.get('geometry_passes',diagnostics.get('geometry_passes',0))))
     accepted=[r for r in rows if r['state']=='COMPLETE'];rejected=[r for r in rows if r['geometry_rejected']]
@@ -109,4 +113,9 @@ def save_update(path, state, candidate, old_rays, changed_cells):
                 g.create_dataset('old_path',data=old.path)
             for name,ids in candidate.transaction.deltas[rid].items():
                 g.create_dataset(name+'_voxels',data=sorted(ids),dtype=np.int64)
+            changed=candidate.transaction.length_changes.get(rid,{})
+            ids=sorted(changed)
+            g.create_dataset('retained_length_changed_voxels',data=ids,dtype=np.int64)
+            g.create_dataset('retained_old_lengths_km',data=[changed[i][0] for i in ids])
+            g.create_dataset('retained_new_lengths_km',data=[changed[i][1] for i in ids])
     temporary.replace(path)

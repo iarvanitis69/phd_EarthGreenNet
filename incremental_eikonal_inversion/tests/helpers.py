@@ -8,6 +8,9 @@ from incremental_eikonal_inversion.data import Grid, Event, Hypothesis
 
 def problem(shape=(6, 6, 4)):
     config = load_config()
+    config['voxel_averaging']['mode']='arithmetic'  # historical invariant fixtures
+    config['spatial_smoothing']['enabled']=False
+    config['search']['ray_a_bounds']=[-10.,10.]
     config['solver']['invalidation_fallback_fraction'] = 1.
     config['search'].update(trials=12, minimum_trials=1, no_improvement_patience=8,
                             startup_trials=4, target_mse_s2=1e-10)

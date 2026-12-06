@@ -22,11 +22,13 @@ def bounds(solver, event, config: dict) -> SearchRegion:
     return build_region(SimpleNamespace(grid=solver.grid), event, config)
 
 
-def narrowed(original: SearchRegion, previous: Hypothesis, config: dict) -> SearchRegion:
+def narrowed(original: SearchRegion, previous: Hypothesis, config: dict,grid=None) -> SearchRegion:
     """Intersect a warm-search box with the ORIGINAL admissible sphere."""
     s = config['search']
-    reach = original.radius*s['revisit_spatial_fraction']
-    half_time = (original.time_upper-original.time_lower)*.5*s['revisit_time_fraction']
+    reach = (np.asarray(s['local_spatial_voxel_fractions'])*grid.spacing if grid is not None
+             else original.radius*s['revisit_spatial_fraction'])
+    half_time = (s['local_time_half_width_s'] if grid is not None else
+                 (original.time_upper-original.time_lower)*.5*s['revisit_time_fraction'])
     # Keep sphere centre unchanged so conditional TPE draws never leave it.
     return SearchRegion(original.center.copy(), original.radius,
                         np.maximum(original.lower, previous.xyz-reach),
@@ -75,10 +77,10 @@ def search(state, event, by_id, solver, config: dict, folder: Path, *, relocate:
         old_params.update(fixed_parameters)
     original = bounds(solver, event, config)
     warm = event.id in state.hypotheses
-    regions = [narrowed(original, previous, config), original] if warm else [original]
+    regions = [narrowed(original,previous,config,solver.grid),original] if warm else [original]
     if not s['expand_if_above_target']:
         regions = regions[:1]
-    context = hashlib.sha256(state.a.tobytes()+state.N.tobytes()+state.A.tobytes()+
+    context = hashlib.sha256(state.a.tobytes()+state.a_data.tobytes()+state.ever_traversed.tobytes()+state.N.tobytes()+state.A.tobytes()+
                              json.dumps({eid: [h.xyz.tolist(), h.t0] for eid, h in state.hypotheses.items()}, sort_keys=True).encode()+
                              json.dumps(old_params, sort_keys=True).encode()+str(relocate).encode()+
                              str(adjust_rays).encode()+previous.xyz.tobytes()+str(previous.t0).encode()+
@@ -119,10 +121,12 @@ def search(state, event, by_id, solver, config: dict, folder: Path, *, relocate:
         for t in study.get_trials(deepcopy=False, states=(optuna.trial.TrialState.RUNNING,)):
             study.tell(t.number, state=optuna.trial.TrialState.FAIL)
             study.enqueue_trial(t.params)
-        phase_budget = (max(1, s['trials']//2) if len(regions) > 1 and phase == 0 else s['trials']-spent)
+        maximum=s['local_trials'] if warm else s['trials']
+        phase_budget = (max(1,maximum//2) if len(regions)>1 and phase==0 else maximum-spent)
         if phase_budget <= 0:
             break
-        stop = TrialStopping(phase_budget, min(s['minimum_trials'], phase_budget), s['no_improvement_patience'],
+        stop = TrialStopping(phase_budget,min(s['minimum_trials'],phase_budget),
+                             s['local_no_improvement_patience'] if warm else s['no_improvement_patience'],
                              s['minimum_relative_loss_improvement'], target_loss=s['target_mse_s2'])
         for t in study.get_trials(states=(optuna.trial.TrialState.COMPLETE,)):
             stop.observe(t.value)
@@ -132,9 +136,6 @@ def search(state, event, by_id, solver, config: dict, folder: Path, *, relocate:
             parameters = {}
             for i, sid in enumerate(event.stations):
                 lo, hi = s['ray_a_bounds']
-                if warm and phase == 0:
-                    lo = max(lo, old_params[sid]-s['revisit_a_half_width'])
-                    hi = min(hi, old_params[sid]+s['revisit_a_half_width'])
                 parameters[sid] = (old_params[sid] if not adjust_rays else
                                    float(fixed_parameters[sid]) if fixed_parameters and sid in fixed_parameters
                                    else t.suggest_float(f'a_{i}', lo, hi))
@@ -159,6 +160,8 @@ def search(state, event, by_id, solver, config: dict, folder: Path, *, relocate:
             t.set_user_attr('geometry_passes', result.geometry_passes)
             t.set_user_attr('approximate_times_s', result.approximate_times)
             t.set_user_attr('changed_voxels',result.transaction.changed_cells().tolist())
+            t.set_user_attr('inner_trace',result.inner_trace)
+            t.set_user_attr('numerical_residuals',result.numerical_residuals)
             logging.info('event=%s phase=%d trial=%d score=%.8g event_mse=%.8g rays=%s',
                          event.id, phase, t.number, result.score, result.losses[event.id], result.parameters)
             return result.score
