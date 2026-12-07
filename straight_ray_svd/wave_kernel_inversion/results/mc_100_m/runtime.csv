@@ -1,0 +1,2 @@
+elapsed_s,wave_solves,mean_wave_s,wave_seconds,peak_rss_mib,jacobian_builds,hardware
+98.54407508499935,2063,0.04652275661171254,95.97644688996297,115.85546875,7,"CPU C++ acoustic, NumPy/SciPy SVD and scikit-fmm"

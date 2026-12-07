@@ -1,0 +1,2 @@
+events,elapsed_s,wave_solves,eikonal_receiver_fields,peak_rss_mib,cpu_gpu,variants
+100,20.20600746400123,80,472,218.921875,CPU,24

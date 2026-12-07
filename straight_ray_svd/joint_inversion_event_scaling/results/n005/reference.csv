@@ -1,0 +1,2 @@
+events,relative_slowness_error_percent,slowness_rmse_ms_per_km,x_rmse_m,z_rmse_m,position_rms_m,high_resolution_voxels,high_resolution_slowness_rmse_ms_per_km,high_resolution_relative_error_percent,eikonal_validation_P_rmse_ms,acoustic_validation_P_rmse_ms,acoustic_validation_status,eikonal_test_P_rmse_ms,acoustic_test_P_rmse_ms,acoustic_test_status
+5,3.06611624450867,6.893460860650669,0.0,0.0,0.0,0,nan,nan,17.66196151778166,15.019534111513284,ok,18.084869322502744,14.656798307874515,ok

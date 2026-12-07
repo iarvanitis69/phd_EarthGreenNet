@@ -1,0 +1,4 @@
+observation,equations,unknowns,training_events,validation_events,test_events,rank,numerical_rank,nullity,numerical_nullity,condition,outside_bounds,cutoff,damping_km,eikonal_unbounded,svd_train_rmse_s,bounded_train_rmse_s,svd_workspace_mib
+P,34,16000,9,3,3,34,34,15966,15966,8.059942865875946,19,0.0,10.0,True,1.0033997316923162,1.0836689981082097,0.371978759765625
+peak_amplitude,34,16000,9,3,3,34,34,15966,15966,8.059942865875946,0,0.0,100.0,True,2.1890490369067446,2.1890490369067446,0.371978759765625
+peak_envelope,34,16000,9,3,3,34,34,15966,15966,8.059942865875946,0,0.0,30.0,True,1.9552548168392345,1.955254816839235,0.371978759765625

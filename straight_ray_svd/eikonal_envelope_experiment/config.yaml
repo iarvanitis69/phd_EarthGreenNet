@@ -1,0 +1,15 @@
+seed: 42
+window_cycles: 2.5
+window_pre_cycles: 0.25
+tail_gap_cycles: 0.15
+tail_taper_cycles: 0.65
+wave_max_s: 2.4
+padding_km: 1.6
+boundary_check_padding_km: 2.4
+iterations: 2
+relative_box: 0.2
+beta: [1, 0.5, 0.25, 0.125]
+damping_km: 0.35
+relative_cutoff: 0.01
+radii_m: [0, 50, 100, 200, 500]
+draws_per_nonzero_radius: 5

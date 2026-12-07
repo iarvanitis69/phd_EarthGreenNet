@@ -1,0 +1,16 @@
+seed: 42
+boundaries: ~/Events/2026_12_07_13_05_47/boundaries.hd5
+verification: null
+allow_boundaries_only: true
+waveforms: ~/Events
+grid_config: ~/Events/2026_12_07_13_05_47/config.yaml
+component: HHZ
+pilot_events: 15
+pilot_scan_limit: 150
+archive_wait_s: 90
+cutoffs: [0.01, 0.05, 0.15, 0.3]
+damping_km: [0.3, 1.0, 3.0, 10.0, 30.0, 100.0]
+timing_sigma_s: [0.02, 0.05, 0.05]
+radii_m: [0, 50, 100, 200, 500]
+realizations: 100
+max_dense_mib: 256

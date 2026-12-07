@@ -3,3 +3,6 @@ __pycache__/
 outputs/
 session_info.txt
 session_info.txt.lock
+
+# Local generated wave-pilot archive exceeds GitHub regular Git limits.
+/straight_ray_svd/results/heterogeneous_wave_experiment/pilot/results.h5

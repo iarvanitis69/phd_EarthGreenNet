@@ -1,0 +1,2 @@
+elapsed_s,wave_solves,acoustic_seconds,eikonal_fields,bent_ray_source_matrices,peak_rss_mib,hardware
+260.58965333299966,399,41.46419395399789,4778,2940,218.921875,CPU single-threaded acoustic C++ and scikit-fmm
