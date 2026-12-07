@@ -1,0 +1,40 @@
+preprocessing: /media/iarv/Samsung/Events/2026_12_06_12_05_30_K_10_P_arrivals
+seed: 20261206
+events: 100
+stations: 10
+true_velocity_km_s: 5.0
+noise_ms:
+- 0
+- 10
+- 20
+- 50
+- 100
+noise_workers: 3
+depth_limits_km:
+- 0.0
+- 24.0
+initial_estimates:
+  coordinate_half_width_km: 0.35
+  origin_half_width_s: 0.03
+search:
+  spatial_fraction: 0.3
+  time_fraction: 0.2
+  velocity_bounds_km_s:
+  - 3.0
+  - 8.0
+  initial_velocity_km_s: 6.0
+  coarse_velocity_trials: 17
+  tpe_velocity_trials: 40
+  parabolic_refinement_trials: 8
+  profile_diagnostic_trials: 11
+  startup_trials: 10
+  inner_trials: 3
+  inner_startup_trials: 2
+  local_polish: slsqp
+  local_max_iterations: 100
+  local_ftol: 1.0e-12
+  seed: 42
+diagnostics:
+  near_equivalent_relative_loss: 0.01
+  near_equivalent_arrival_tolerance_ms: 0.1
+  profile_likelihood_delta_chi2: 3.841459

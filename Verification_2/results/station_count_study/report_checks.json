@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "html_links": 116,
+  "missing_links": [],
+  "event_viewers": 95,
+  "figures": 15,
+  "all_starts": 1900,
+  "independent_audit": "independent_output_audit.json"
+}

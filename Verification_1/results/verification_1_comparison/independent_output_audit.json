@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "tests_passed": 13,
+  "inputs_byte_identical": true,
+  "original_optuna_code_unchanged": true,
+  "noise_levels": [
+    {
+      "noise_ms": 0,
+      "all_observations_identical": true,
+      "bounds_verified": true,
+      "constant_V_and_S_over_entire_grid": true,
+      "metrics_reproduced": true,
+      "gradient_reproduced": true,
+      "success": true,
+      "max_source_disagreement_between_methods_m": 0.024744581307041578
+    },
+    {
+      "noise_ms": 10,
+      "all_observations_identical": true,
+      "bounds_verified": true,
+      "constant_V_and_S_over_entire_grid": true,
+      "metrics_reproduced": true,
+      "gradient_reproduced": true,
+      "success": true,
+      "max_source_disagreement_between_methods_m": 0.02661350596725575
+    },
+    {
+      "noise_ms": 20,
+      "all_observations_identical": true,
+      "bounds_verified": true,
+      "constant_V_and_S_over_entire_grid": true,
+      "metrics_reproduced": true,
+      "gradient_reproduced": true,
+      "success": true,
+      "max_source_disagreement_between_methods_m": 0.05016773096679019
+    },
+    {
+      "noise_ms": 50,
+      "all_observations_identical": true,
+      "bounds_verified": true,
+      "constant_V_and_S_over_entire_grid": true,
+      "metrics_reproduced": true,
+      "gradient_reproduced": true,
+      "success": true,
+      "max_source_disagreement_between_methods_m": 0.22684429832860292
+    },
+    {
+      "noise_ms": 100,
+      "all_observations_identical": true,
+      "bounds_verified": true,
+      "constant_V_and_S_over_entire_grid": true,
+      "metrics_reproduced": true,
+      "gradient_reproduced": true,
+      "success": true,
+      "max_source_disagreement_between_methods_m": 1.7517561563043156
+    }
+  ],
+  "unknowns": 401,
+  "independent_velocity_parameters": 1,
+  "independent_voxel_parameters": 0
+}

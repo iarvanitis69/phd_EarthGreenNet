@@ -1,0 +1,38 @@
+{
+  "noise_ms": 0,
+  "velocity_km_s": 5.0000000023725795,
+  "slowness_s_km": 0.19999999990509681,
+  "velocity_error_percent": 4.745158932450977e-08,
+  "slowness_error_percent": 4.7451598206293966e-08,
+  "total_loss_s2": 3.2485696436628783e-15,
+  "arrival_rmse_ms": 1.8023788846030345e-06,
+  "arrival_mae_ms": 1.0444329232583982e-06,
+  "mean_hypocenter_error_m": 0.0001341474470783581,
+  "median_hypocenter_error_m": 9.519465617280562e-05,
+  "max_hypocenter_error_m": 0.0006250988779835832,
+  "mean_absolute_origin_error_ms": 1.030305009308563e-05,
+  "origin_rmse_ms": 1.0640187919666027e-05,
+  "samples": 1000,
+  "unknowns": 401,
+  "all_sources_within_original_bounds": true,
+  "trial": 65,
+  "wall_s": 2.075196377001703,
+  "phase": "parabolic_refinement",
+  "local_unsuccessful_proposals": 0,
+  "evaluations": 77,
+  "total_wall_s": 428.1580464540748,
+  "profiled_velocity_information": 138.12810786633347,
+  "approximate_velocity_standard_error_km_s": 0.0,
+  "near_equivalent_delta_sse_s2": 1e-05,
+  "near_equivalent_sampled_velocity_range_km_s": [
+    4.999782969020142,
+    5.00021230289555
+  ],
+  "near_equivalent_sample_count": 9,
+  "likelihood_delta_sse_s2": 0.0,
+  "approximate_lr_sampled_velocity_range_km_s": [
+    5.0000000023725795,
+    5.000000004898451
+  ],
+  "caveat": "Profile ranges describe evaluated candidates only. Approximate LR and local curvature do not prove global uniqueness; finite TPE budgets and local constrained source fits apply."
+}

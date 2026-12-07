@@ -1,0 +1,11 @@
+{
+  "python": "3.10.20 | packaged by conda-forge | (main, Mar  5 2026, 16:42:22) [GCC 14.3.0]",
+  "executable": "/home/iarv/miniconda3/envs/phd_conda_env_p10/bin/python",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "numpy": "2.2.6",
+  "scipy": "1.15.2",
+  "optuna": "5.1.0",
+  "h5py": "3.16.0",
+  "yaml": "6.0.3",
+  "matplotlib": "3.10.9"
+}

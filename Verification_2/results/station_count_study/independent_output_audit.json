@@ -1,0 +1,877 @@
+{
+  "passed": true,
+  "cases": 95,
+  "joint_inversions": 1900,
+  "conditional_profile_points": 2090,
+  "converged_joint_inversions": 1547,
+  "nonconverged_joint_inversions": 353,
+  "verification_1_sources_and_inputs_unchanged": true,
+  "source_byte_identity": true,
+  "all_initial_models_reproduced": true,
+  "all_metrics_reproduced": true,
+  "all_bounds_respected": true,
+  "optimizer_truth_interface_absent": true,
+  "physical_jacobian_nullity_checked": true,
+  "optuna_imported": false,
+  "adjoint_used": false,
+  "regularization_used": false,
+  "unknowns": 401,
+  "independent_velocity_parameters": 1,
+  "details": [
+    {
+      "case": "spread_2",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_2",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_2",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_2",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_2",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_3",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_3",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_3",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_3",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_3",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_4",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 0,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_4",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 1,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_4",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 2,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_4",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 2,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_4",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 11,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_5",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 2,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_5",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 5,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_5",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 6,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_5",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_5",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_6",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 8,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_6",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 2,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_6",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 7,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_6",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_6",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_7",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 12,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_7",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 8,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_7",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_7",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_7",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_8",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_8",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_8",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_8",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_8",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_9",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_9",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_9",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_9",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_9",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_10",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_10",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_10",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_10",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_10",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_variable",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 0,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_variable",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 1,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_variable",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 2,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_variable",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "spread_variable",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_2",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_2",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_2",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_2",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_2",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 200,
+      "structural_rank_bound": 200,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_3",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_3",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_3",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_3",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_3",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 300,
+      "structural_rank_bound": 300,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_4",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 0,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_4",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 1,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_4",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 0,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_4",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 3,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_4",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 10,
+      "physical_rank_max": 400,
+      "structural_rank_bound": 400,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_5",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 13,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_5",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 14,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_5",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 17,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_5",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_5",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_6",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_6",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_6",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_6",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_6",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_7",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_7",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_7",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_7",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_7",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_8",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_8",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_8",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_8",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_8",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_9",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_9",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_9",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_9",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_9",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 401,
+      "structural_rank_bound": 401,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_variable",
+      "noise_ms": 0,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_variable",
+      "noise_ms": 10,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_variable",
+      "noise_ms": 20,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_variable",
+      "noise_ms": 50,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    },
+    {
+      "case": "clustered_variable",
+      "noise_ms": 100,
+      "starts": 20,
+      "converged": 20,
+      "physical_rank_max": 366,
+      "structural_rank_bound": 366,
+      "original_bounds_and_observations_verified": true
+    }
+  ]
+}

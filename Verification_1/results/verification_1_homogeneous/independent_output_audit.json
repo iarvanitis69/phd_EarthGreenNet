@@ -1,0 +1,58 @@
+{
+  "passed": true,
+  "independent_audit": true,
+  "original_preprocessing_unchanged": true,
+  "grid_shape": [
+    40,
+    40,
+    10
+  ],
+  "grid_cells": 16000,
+  "trials_tested": 385,
+  "unknowns": 401,
+  "measurements_per_noise_level": 1000,
+  "noise_experiments": [
+    {
+      "noise_ms": 0,
+      "completed_velocity_trials": 77,
+      "events": 100,
+      "stations": 10,
+      "all_saved_sources_and_trials_within_original_bounds": true,
+      "observed_noise_standard_deviation_ms": 0.0
+    },
+    {
+      "noise_ms": 10,
+      "completed_velocity_trials": 77,
+      "events": 100,
+      "stations": 10,
+      "all_saved_sources_and_trials_within_original_bounds": true,
+      "observed_noise_standard_deviation_ms": 9.692950821375886
+    },
+    {
+      "noise_ms": 20,
+      "completed_velocity_trials": 77,
+      "events": 100,
+      "stations": 10,
+      "all_saved_sources_and_trials_within_original_bounds": true,
+      "observed_noise_standard_deviation_ms": 20.30123046366252
+    },
+    {
+      "noise_ms": 50,
+      "completed_velocity_trials": 77,
+      "events": 100,
+      "stations": 10,
+      "all_saved_sources_and_trials_within_original_bounds": true,
+      "observed_noise_standard_deviation_ms": 50.24983367430778
+    },
+    {
+      "noise_ms": 100,
+      "completed_velocity_trials": 77,
+      "events": 100,
+      "stations": 10,
+      "all_saved_sources_and_trials_within_original_bounds": true,
+      "observed_noise_standard_deviation_ms": 95.65637538172797
+    }
+  ],
+  "relative_speed_error_definition": "100*abs(V_est-5)/5",
+  "relative_slowness_error_definition": "100*abs(1/V_est-0.2)/0.2"
+}

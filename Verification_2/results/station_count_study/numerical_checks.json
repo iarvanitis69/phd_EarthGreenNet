@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "tests_passed": 6,
+  "numerical_code_id": "1a8277f6e274e7d1ae64db1d980618fef2d1ed74bec1dcec894602092df5ac7a",
+  "command": "python -m unittest Verification_2.tests.test_numerics -v",
+  "cpp_numpy_equivalence": true,
+  "finite_difference_checks": true,
+  "fixed_original_bounds": true,
+  "twenty_independent_starts": true,
+  "no_true_values_in_optimizer_interface": true,
+  "excluded_arrivals_cannot_affect_loss_or_gradients": true
+}

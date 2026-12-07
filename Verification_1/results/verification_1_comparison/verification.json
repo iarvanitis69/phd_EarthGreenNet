@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "levels": 5,
+  "unknowns": 401,
+  "common_slowness_parameters": 1,
+  "independent_voxel_parameters": 0,
+  "analytic_derivatives": true,
+  "adjoint_used": false,
+  "finite_difference_gradients_used": false,
+  "original_optuna_unchanged": true,
+  "byte_identical_inputs": true,
+  "same_bounds": true,
+  "same_initial_hypotheses": true,
+  "same_initial_velocity": true,
+  "same_parallel_noise_workers": 3,
+  "timing": "sequential methods, same parallel-noise workers; outer-study timestamps vs full joint minimize, final reporting excluded"
+}
