@@ -6,3 +6,7 @@ session_info.txt.lock
 
 # Local generated wave-pilot archive exceeds GitHub regular Git limits.
 /straight_ray_svd/results/heterogeneous_wave_experiment/pilot/results.h5
+
+# Generated Phase 1 results are stored locally.
+/synthetic_verification/phase_1/results/
+/synthetic_verification/phase_1/geometric_kernel/results/

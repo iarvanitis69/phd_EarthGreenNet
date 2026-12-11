@@ -1,9 +1,0 @@
-{
-  "source_commit": "f909aa1e8a06f1bdc67c432a797853c190621f12",
-  "source_path": "new_idea_eikonal/spacetime/search_bounds.py",
-  "source_sha256": "ccfeb34143b588cc690a73f295ddc177d2ed45e6a8314f588bb367bbe2237339",
-  "configuration_path": "incremental_eikonal_inversion/config/inversion.yaml",
-  "spatial_rule": "R = 0.30 * min_s ||station_s - initial_xyz||",
-  "time_rule": "half_width = 0.20 * abs(min_s observed_arrival_s - initial_t0)",
-  "clipping": "original sphere intersected with existing Cartesian domain and physical depth limits; no truth-based expansion"
-}

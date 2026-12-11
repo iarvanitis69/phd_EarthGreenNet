@@ -1,0 +1,23 @@
+seed: 20261211
+reference_velocity_km_s: 5.0
+anomaly_counts: [0, 1, 10, 100, 1000]
+max_relative_perturbation: 0.20
+anomaly_mask_relative: 0.02
+anomaly_width_voxels: [1.0, 3.0]
+overlap_radius_sigma: 2.0
+physical_site_tolerance_km: 0.1
+minimum_sites: 6
+validation_fraction: 0.10
+test_fraction: 0.10
+pilot_events: 25
+event_counts: [10, 25, 50, 100, 250, 500, 1000]
+sigma_voxel: [0.5, 1.0, 2.0]
+quadrature_panel_voxels: 0.5
+quadrature_order: 4
+drop_row_fraction: 1.0e-10
+sensitivity_relative_floor: 1.0e-8
+sensitivity_relative_adequate: 0.01
+resolution_diagonal_adequate: 0.8
+relative_cutoffs: [0.1, 0.03, 0.01, 0.003, 0.001, 0.0001, 0.000001, 0.00000001]
+qr_block_rows: 3500
+projected_svd_rank: 512

@@ -1,5 +1,0 @@
-medium,mode,radius_m,observable,draws,rms_slowness_std_s_per_km,mean_model_x_rmse_m,mean_model_z_rmse_m,mean_model_position_rms_m,mean_model_relative_slowness_error_percent,mean_model_eikonal_test_P_rmse_s,mean_model_acoustic_test_P_rmse_s
-layered,source,100,P,1,0.0,26.187866034662765,25.989429732685448,36.895186478450526,0.0,0.009703725892903041,0.0
-layered,source,100,amplitude,1,0.0,7.038590891681633,5.366962122569506,8.851330078895455,0.0,0.009703725892903041,0.0
-layered,source,100,envelope,1,0.0,5.567187446840865,4.758025480226205,7.323413312024955,0.0,0.009703725892903041,0.0
-layered,source,100,centroid,1,0.0,15.589496004830504,9.179955563225207,18.091544152653626,0.0,0.009703725892903041,0.0

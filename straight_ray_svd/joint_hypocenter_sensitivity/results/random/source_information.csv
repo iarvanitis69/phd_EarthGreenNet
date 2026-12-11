@@ -1,5 +1,0 @@
-medium,mode,radius_m,draw,observable,data_trace,damped_trace,source_rank,slowness_rank_after_source_elimination
-random,source,100,0,P,9.999999999999998,9.97446900336994,10,0
-random,source,100,0,amplitude,10.0,9.974598877441808,10,0
-random,source,100,0,envelope,10.0,9.974648333688654,10,0
-random,source,100,0,centroid,9.999999999999998,9.97460482855261,10,0

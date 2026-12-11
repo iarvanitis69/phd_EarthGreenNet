@@ -1,2 +1,0 @@
-grid_nodes_per_axis,steps,dx_km,dt_s,courant,elapsed_s,symmetry_max_fraction,cpu_or_gpu,scope
-49,420,0.04,0.002,0.22500000000000003,0.3793407900011516,1.1333771874746406e-06,CPU,3D propagation only; no source derivatives or inversion

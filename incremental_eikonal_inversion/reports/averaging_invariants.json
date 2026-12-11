@@ -1,8 +1,0 @@
-{
-  "numerical_source_unchanged_during_experiments": true,
-  "paired_configs_differ_only_in_mode_and_config_id": true,
-  "weighted_candidate_exact_field_vs_active_means_error": 0.0,
-  "weighted_state_aggregate_validation": true,
-  "initial_reference_classes_reproduced": true,
-  "reference_accepted_scores_max_error": 0.0
-}

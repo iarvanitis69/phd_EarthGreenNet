@@ -1,2 +1,0 @@
-case,sweep_solves,total_wave_solves,wave_sweep_s,wave_seconds,mean_wave_s,elapsed_s,peak_rss_mib,hardware,repeated_boundary_edge_voxels
-random_5,201,209,105.96388042199032,108.26216911199299,0.5180008091482918,108.79466745500031,117.30078125,CPU single-threaded C++ finite differences,0

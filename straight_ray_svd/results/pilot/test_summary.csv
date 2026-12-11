@@ -1,8 +1,0 @@
-model,equations,rmse_s
-reference,9,1.1034789352817684
-P,9,1.0998994497853147
-P_bounded,9,1.1036279131882827
-peak_amplitude,9,1.1038253026796168
-peak_amplitude_bounded,9,1.1038253026796168
-peak_envelope,9,1.1065617499256317
-peak_envelope_bounded,9,1.1065617499256326

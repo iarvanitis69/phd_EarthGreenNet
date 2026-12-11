@@ -1,0 +1,17 @@
+seed: 20261211
+gaussian_counts: [0, 1, 5, 10, 25]
+reference_velocity_km_s: 5.0
+max_relative_perturbation: 0.20
+anomaly_mask_relative: 0.02
+anomaly_amplitude_tolerance: 0.50
+physical_site_tolerance_km: 0.10
+minimum_physical_stations: 6
+pilot_events: 24
+validation_fraction: 0.20
+test_fraction: 0.20
+relative_svd_cutoffs: [0.1, 0.03, 0.01, 0.003, 0.001, 0.0001, 0.000001]
+resolution_diagonal_min: 0.8
+eikonal_subdivisions: 4
+eikonal_padding_voxels: 2
+eikonal_max_nodes: 8000000
+svd_max_active_voxels: 3000

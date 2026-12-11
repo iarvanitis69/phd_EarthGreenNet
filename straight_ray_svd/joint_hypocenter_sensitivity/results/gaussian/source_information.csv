@@ -1,5 +1,0 @@
-medium,mode,radius_m,draw,observable,data_trace,damped_trace,source_rank,slowness_rank_after_source_elimination
-gaussian,source,100,0,P,10.0,9.975648172015056,10,0
-gaussian,source,100,0,amplitude,10.0,9.975757149793905,10,0
-gaussian,source,100,0,envelope,10.0,9.97583775735671,10,0
-gaussian,source,100,0,centroid,10.0,9.975829113964387,10,0

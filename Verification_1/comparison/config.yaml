@@ -1,7 +1,0 @@
-max_iterations: 10000
-max_function_evaluations: 20000
-gradient_tolerance: 1.0e-8
-relative_function_tolerance: 1.0e-15
-max_corrections: 50
-max_line_search_steps: 50
-print_every_iterations: 100

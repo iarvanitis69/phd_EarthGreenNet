@@ -1,8 +1,0 @@
-events,equations,joint_unknowns,maximum_joint_rank,maximum_projected_slowness_rank
-5,35,154,35,25
-10,70,164,70,50
-20,140,184,140,100
-29,203,202,202,144
-30,210,204,204,144
-50,350,244,244,144
-100,700,344,344,144
